@@ -367,6 +367,10 @@
         <h2 id="uiTitle">منصة التشخيص الذكية لوحدات التحكم (Smart ECU Diagnostic Platform)</h2>
 
         <div id="dashboardMenu">
+            <div class="app-card" onclick="openClientModeSection()" style="background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);">
+    <div class="icon">🚗</div>
+    <div class="title" id="lbl-client_mode">فحص الزبون (وضع مبسط)</div>
+</div>
             <div class="app-card card-ai" onclick="openSection('ai_predictor')">
                 <div class="icon">🤖</div>
                 <div class="title" id="lbl-ai_predictor">الذكاء الاصطناعي التنبئي للأعطال</div>
@@ -2145,9 +2149,12 @@ window.runDemoVinScan = function runDemoVinScan() {
             const vinCardEl = document.getElementById('lbl-auto_vin')
                 || document.getElementById('lbl-vin_diag')
                 || document.getElementById('lbl-autoVin')
-                || Array.from(document.querySelectorAll('button, a, div, span')).find(el =>
-                    el.children.length === 0 &&
-                    (el.textContent || '').includes('التشخيص الأوتوماتيكي')
+                ||  Array.from(document.querySelectorAll('button, a, div, span')).find(el =>
+                    el.children.length === 0 && (
+                        (el.textContent || '').includes('التشخيص الأوتوماتيكي') ||
+                        (el.textContent || '').includes('Diagnostic Automatique (VIN / OBD)') ||
+                        (el.textContent || '').includes('Automatic Diagnostic (VIN / OBD)')
+                    )
                 );
             if (vinCardEl) {
                 vinCardEl.textContent = currentLang === 'fr'
@@ -2158,7 +2165,7 @@ window.runDemoVinScan = function runDemoVinScan() {
             }
             const activeBtn = document.getElementById(`btn-${currentLang}`);
             if (activeBtn) activeBtn.classList.add('active');
-
+if (typeof updateClientModeTexts === 'function') updateClientModeTexts(currentLang);
             if (activeSectionType) openSection(activeSectionType);
             if (activeSectionType) {
                 openSection(activeSectionType);
@@ -3707,4 +3714,389 @@ async function autoPushCodeToFlask(codeObj) {
 })();
 </script>
 </body>
+<section id="clientModeSection" class="client-panel" style="display: none; padding: 16px; max-width: 1100px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap;">
+    <h3 id="clientSectionTitle" style="margin: 0; font-size: 20px;">فحص السيارة للزبون</h3>
+    <button id="closeClientModeBtn" type="button" onclick="closeClientModeSection()"
+      style="padding: 8px 16px; border-radius: 8px; border: none; background: #ef4444; color: #fff; font-weight: bold; cursor: pointer;">
+      إغلاق والعودة
+    </button>
+  </div>
+
+  <div id="clientResultBox" style="margin-bottom: 16px; padding: 14px 16px; border-radius: 12px; display: none; background: #0f172a; border: 1px solid #38bdf8; color: #f8fafc;"></div>
+
+  <div class="client-grid-3x2">
+    <div onclick="runClientCheck('quick')" class="client-card" style="background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);">
+      <div id="clientCardQuickScan" class="client-card-title">🔍 فحص سريع للسيارة</div>
+      <div id="clientDescQuickScan" class="client-card-desc">فحص سريع لمعرفة حالة السيارة باختصار.</div>
+    </div>
+
+    <div onclick="runClientCheck('safety')" class="client-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+      <div id="clientCardSafety" class="client-card-title">🛡️ حالة الأمان والقيادة</div>
+      <div id="clientDescSafety" class="client-card-desc">تحقق من أمان القيادة قبل الانطلاق.</div>
+    </div>
+
+    <div onclick="runClientCheck('engine')" class="client-card" style="background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);">
+      <div id="clientCardEngine" class="client-card-title">⚙️ المحرك والعوادم</div>
+      <div id="clientDescEngine" class="client-card-desc">فحص المحرك وحساسات الأداء والوقود.</div>
+    </div>
+
+    <div onclick="runClientCheck('battery')" class="client-card" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+      <div id="clientCardBattery" class="client-card-title">🔋 البطارية والشحن</div>
+      <div id="clientDescBattery" class="client-card-desc">فحص جهد البطارية ونظام الشحن.</div>
+    </div>
+
+    <div onclick="runClientCheck('brakes')" class="client-card" style="background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);">
+      <div id="clientCardBrakes" class="client-card-title">🛑 الفرامل والثبات</div>
+      <div id="clientDescBrakes" class="client-card-desc">فحص نظام الفرامل وأمان التوقف.</div>
+    </div>
+
+    <div onclick="runClientCheck('report')" class="client-card" style="background: linear-gradient(135deg, #14b8a6 0%, #0f766e 100%);">
+      <div id="clientCardReport" class="client-card-title">📄 تقرير الفحص للزبون</div>
+      <div id="clientDescReport" class="client-card-desc">ملخص بسيط جاهز للحفظ أو المشاركة.</div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .client-grid-3x2 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .client-card {
+    cursor: pointer;
+    padding: 18px 16px;
+    border-radius: 14px;
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  .client-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+    filter: brightness(1.06);
+  }
+  .client-card-title {
+    font-weight: bold;
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+  .client-card-desc {
+    font-size: 13px;
+    opacity: 0.95;
+    line-height: 1.5;
+  }
+  @media (max-width: 768px) {
+    .client-grid-3x2 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+function openClientModeSection() {
+  const menu = document.getElementById('dashboardMenu');
+  if (menu) menu.style.display = 'none';
+  const contentDiv = document.getElementById('sectionContent');
+  if (contentDiv) contentDiv.style.display = 'none';
+  const sec = document.getElementById('clientModeSection');
+  if (sec) sec.style.display = 'block';
+  if (typeof updateClientModeTexts === 'function') {
+    const lang = (typeof currentLang !== 'undefined' && currentLang) ? currentLang : 'ar';
+    updateClientModeTexts(lang);
+  }
+}
+
+function closeClientModeSection() {
+  const sec = document.getElementById('clientModeSection');
+  if (sec) sec.style.display = 'none';
+  const box = document.getElementById('clientResultBox');
+  if (box) box.style.display = 'none';
+  const menu = document.getElementById('dashboardMenu');
+  if (menu) menu.style.display = 'grid';
+}
+let lastClientMode = null;
+function detectCurrentLang() {
+  const titleEl = document.getElementById('clientSectionTitle');
+  const titleText = (titleEl ? titleEl.textContent : '').toLowerCase();
+
+  if (titleText.includes('diagnostic client') || titleText.includes('simplifié')) return 'fr';
+  if (titleText.includes('customer car') || titleText.includes('check')) return 'en';
+  if (titleText.includes('فحص السيارة')) return 'ar';
+
+  const activeBtn = document.querySelector('.lang-btn.active, [data-lang].active, button[onclick*="setLanguage"].active');
+  if (activeBtn) {
+    const txt = (activeBtn.id + ' ' + activeBtn.getAttribute('onclick') + ' ' + activeBtn.textContent).toLowerCase();
+    if (txt.includes('fr') || txt.includes('français')) return 'fr';
+    if (txt.includes('en') || txt.includes('english')) return 'en';
+    if (txt.includes('ar') || txt.includes('عربي')) return 'ar';
+  }
+
+  return 'ar';
+}
+
+function getEffectiveClientLang() {
+  if (typeof currentLang === 'string' && ['ar', 'fr', 'en'].includes(currentLang)) {
+    const titleEl = document.getElementById('clientSectionTitle');
+    const titleTxt = (titleEl ? titleEl.textContent : '').toLowerCase();
+    if (titleTxt.includes('diagnostic client') || titleTxt.includes('simplifié')) return 'fr';
+    if (titleTxt.includes('customer car') || titleTxt.includes('check')) return 'en';
+    if (titleTxt.includes('فحص السيارة')) return 'ar';
+    return currentLang;
+  }
+
+  const activeBtn = document.querySelector('.lang-btn.active, [data-lang].active, button[onclick*="setLanguage"].active');
+  if (activeBtn) {
+    const idOrTxt = ((activeBtn.id || '') + ' ' + (activeBtn.textContent || '') + ' ' + (activeBtn.getAttribute('onclick') || '')).toLowerCase();
+    if (idOrTxt.includes('fr') || idOrTxt.includes('français')) return 'fr';
+    if (idOrTxt.includes('en') || idOrTxt.includes('english')) return 'en';
+    if (idOrTxt.includes('ar') || idOrTxt.includes('عربي')) return 'ar';
+  }
+
+  const htmlLang = (document.documentElement.lang || '').toLowerCase();
+  if (htmlLang.startsWith('fr')) return 'fr';
+  if (htmlLang.startsWith('en')) return 'en';
+  return 'ar';
+}
+
+function setClientResultMessage(mode, lang) {
+  const box = document.getElementById('clientResultBox');
+  if (!box) return;
+  box.style.display = 'block';
+
+  const msgs = {
+    ar: {
+      quick: '🔍 تم تشغيل الفحص السريع. راجع قسم التشخيص الأوتوماتيكي لعرض القراءة الكاملة.',
+      safety: '🛡️ تحقق من أضواء التحذير الأساسية وضغط الإطارات وحالة الفرامل قبل القيادة.',
+      engine: '⚙️ فحص المحرك والحساسات والانبعاثات جاهز للربط مع فحص VIN / OBD.',
+      battery: '🔋 فحص جهد البطارية وكفاءة الشحن يساعد على تفادي التوقف المفاجئ.',
+      brakes: '🛑 تحقق من استجابة الفرامل وعدم وجود إنذار ABS أو ثبات.',
+      report: '📄 يمكنك طباعة أو حفظ ملخص الفحص لتسليمه للزبون أو الفني.'
+    },
+    fr: {
+      quick: '🔍 Vérification rapide lancée. Consultez le diagnostic auto pour les détails complets.',
+      safety: '🛡️ Vérifiez les voyants d’alerte, la pression des pneus et les freins avant de rouler.',
+      engine: '⚙️ Le contrôle moteur, capteurs et émissions est prêt pour le diagnostic VIN / OBD.',
+      battery: '🔋 Le contrôle de la batterie et de la charge évite les pannes soudaines.',
+      brakes: '🛑 Vérifiez l’efficacité du freinage et l’absence d’alerte ABS ou stabilité.',
+      report: '📄 Vous pouvez imprimer ou enregistrer le résumé pour le client ou le technicien.'
+    },
+    en: {
+      quick: '🔍 Quick check started. Open automatic diagnostic for full scan details.',
+      safety: '🛡️ Check warning lights, tire pressure, and brakes before driving.',
+      engine: '⚙️ Engine, sensors, and emissions check is ready for VIN / OBD scan.',
+      battery: '🔋 Battery voltage and charging check helps prevent unexpected stalls.',
+      brakes: '🛑 Verify braking response and ensure no ABS or stability warning is active.',
+      report: '📄 You can print or save the check summary for the customer or technician.'
+    }
+  };
+
+  const activeLang = (lang === 'fr' || lang === 'en' || lang === 'ar') ? lang : getEffectiveClientLang();
+  const dict = msgs[activeLang] || msgs.ar;
+  const finalText = dict[mode] || dict.quick;
+
+  box.innerHTML = `
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+      <span id="clientResultText" style="font-size: 15px; font-weight: bold;">${finalText}</span>
+      <button type="button" onclick="document.getElementById('clientResultBox').style.display='none';"
+        style="background: transparent; color: #94a3b8; border: 1px solid #475569; border-radius: 6px; padding: 2px 8px; cursor: pointer;">✕</button>
+    </div>
+  `;
+}
+
+function runClientCheck(mode) {
+  lastClientMode = mode;
+  setClientResultMessage(mode, getEffectiveClientLang());
+}
+
+function getActivePlatformLang() {
+  return getEffectiveClientLang();
+}
+
+function updateClientModeTexts(lang) {
+  const activeLang = (lang === 'fr' || lang === 'en' || lang === 'ar') ? lang : getEffectiveClientLang();
+  const map = {
+    ar: {
+      title: 'فحص السيارة للزبون',
+      close: 'إغلاق والعودة',
+      quickTitle: '🔍 فحص سريع للسيارة',
+      quickDesc: 'فحص سريع لمعرفة حالة السيارة باختصار.',
+      safetyTitle: '🛡️ حالة الأمان والقيادة',
+      safetyDesc: 'تحقق من أمان القيادة قبل الانطلاق.',
+      engineTitle: '⚙️ المحرك والعوادم',
+      engineDesc: 'فحص المحرك وحساسات الأداء والوقود.',
+      batteryTitle: '🔋 البطارية والشحن',
+      batteryDesc: 'فحص جهد البطارية ونظام الشحن.',
+      brakesTitle: '🛑 الفرامل والثبات',
+      brakesDesc: 'فحص نظام الفرامل وأمان التوقف.',
+      reportTitle: '📄 تقرير الفحص للزبون',
+      reportDesc: 'ملخص بسيط جاهز للحفظ أو المشاركة.'
+    },
+    fr: {
+      title: 'Diagnostic Client Simplifié',
+      close: 'Fermer et retourner',
+      quickTitle: '🔍 Diagnostic Rapide',
+      quickDesc: 'Vérification rapide de l’état général du véhicule.',
+      safetyTitle: '🛡️ Sécurité de Conduite',
+      safetyDesc: 'Vérifiez si la conduite est sûre avant le départ.',
+      engineTitle: '⚙️ Moteur et Émissions',
+      engineDesc: 'Contrôle du moteur, des capteurs et de l’injection.',
+      batteryTitle: '🔋 Batterie et Charge',
+      batteryDesc: 'Vérification de la tension batterie et de la charge.',
+      brakesTitle: '🛑 Freins et Stabilité',
+      brakesDesc: 'Contrôle du système de freinage et de sécurité.',
+      reportTitle: '📄 Rapport Client',
+      reportDesc: 'Résumé clair prêt à enregistrer ou partager.'
+    },
+    en: {
+      title: 'Customer Car Check',
+      close: 'Close & Return',
+      quickTitle: '🔍 Quick Car Scan',
+      quickDesc: 'Fast check to see your car status at a glance.',
+      safetyTitle: '🛡️ Driving Safety',
+      safetyDesc: 'Check whether it is safe to drive right now.',
+      engineTitle: '⚙️ Engine & Emissions',
+      engineDesc: 'Check engine performance, sensors, and fuel.',
+      batteryTitle: '🔋 Battery & Charging',
+      batteryDesc: 'Test battery voltage and charging system.',
+      brakesTitle: '🛑 Brakes & Stability',
+      brakesDesc: 'Verify brake system and stopping safety.',
+      reportTitle: '📄 Customer Report',
+      reportDesc: 'Simple summary ready to save or share.'
+    }
+  };
+
+  const d = map[activeLang] || map.ar;
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+
+  setText('clientSectionTitle', d.title);
+  setText('closeClientModeBtn', d.close);
+  setText('clientCardQuickScan', d.quickTitle);
+  setText('clientDescQuickScan', d.quickDesc);
+  setText('clientCardSafety', d.safetyTitle);
+  setText('clientDescSafety', d.safetyDesc);
+  setText('clientCardEngine', d.engineTitle);
+  setText('clientDescEngine', d.engineDesc);
+  setText('clientCardBattery', d.batteryTitle);
+  setText('clientDescBattery', d.batteryDesc);
+  setText('clientCardBrakes', d.brakesTitle);
+  setText('clientDescBrakes', d.brakesDesc);
+  setText('clientCardReport', d.reportTitle);
+  setText('clientDescReport', d.reportDesc);
+}
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.lang-btn, [onclick*="setLanguage"], [data-lang]');
+  if (!btn) return;
+
+  [60, 220].forEach((delay) => {
+    setTimeout(() => {
+      updateClientModeTexts();
+      const box = document.getElementById('clientResultBox');
+      if (box && box.style.display !== 'none' && typeof lastClientMode !== 'undefined' && lastClientMode) {
+        setClientResultMessage(lastClientMode, getEffectiveClientLang());
+      }
+    }, delay);
+  });
+});
+(function fixClientEntryCard() {
+  const cardLabels = {
+    ar: 'فحص الزبون (وضع مبسط)',
+    fr: 'Diagnostic Client (Mode Simplifié)',
+    en: 'Customer Check (Simplified Mode)'
+  };
+
+  function getCurrentLangSafe() {
+    if (typeof getEffectiveClientLang === 'function') return getEffectiveClientLang();
+    if (typeof currentLang === 'string' && ['ar', 'fr', 'en'].includes(currentLang)) return currentLang;
+    const htmlLang = (document.documentElement.lang || '').toLowerCase();
+    if (htmlLang.startsWith('fr')) return 'fr';
+    if (htmlLang.startsWith('en')) return 'en';
+    return 'ar';
+  }
+
+  function findClientMenuCard() {
+    const candidates = document.querySelectorAll('button, .card, .menu-card, .tile, [onclick], div');
+    for (const el of candidates) {
+      if (el.closest('#clientModeSection')) continue;
+      const txt = (el.textContent || '').trim();
+      if (
+        txt.includes('فحص الزبون') ||
+        txt.includes('Diagnostic Client') ||
+        txt.includes('Customer Check')
+      ) {
+        if (txt.length < 90) return el;
+      }
+    }
+    return null;
+  }
+
+  function syncClientEntryCard() {
+    const card = findClientMenuCard();
+    if (!card) return;
+    const lang = getCurrentLangSafe();
+    const targetText = cardLabels[lang] || cardLabels.ar;
+
+    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+    let textNode;
+    let lastNonEmpty = null;
+    while ((textNode = walker.nextNode())) {
+      if (textNode.nodeValue && textNode.nodeValue.trim().length > 0) {
+        lastNonEmpty = textNode;
+      }
+    }
+    if (lastNonEmpty) {
+      lastNonEmpty.nodeValue = ' ' + targetText + ' ';
+    }
+  }
+
+  function openClientSectionSafe() {
+    const sec =
+      document.getElementById('clientModeSection') ||
+      document.querySelector('[id*="clientMode"], [id*="ClientMode"], .client-mode-section');
+    const menu = document.getElementById('dashboardMenu');
+
+    if (typeof openClientModeSection === 'function') {
+      openClientModeSection();
+    } else if (typeof showClientMode === 'function') {
+      showClientMode();
+    }
+
+    if (sec) {
+      sec.style.display = 'block';
+      if (menu) menu.style.display = 'none';
+    }
+    if (typeof updateClientModeTexts === 'function') {
+      updateClientModeTexts(getCurrentLangSafe());
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const clickedCard = e.target.closest('button, .card, .menu-card, .tile, [onclick], div');
+    const targetCard = findClientMenuCard();
+    if (targetCard && clickedCard && (clickedCard === targetCard || targetCard.contains(clickedCard))) {
+      setTimeout(openClientSectionSafe, 30);
+    }
+
+    if (e.target.closest('.lang-btn, [onclick*="setLanguage"], [data-lang]')) {
+      [50, 200].forEach((d) => setTimeout(syncClientEntryCard, d));
+    }
+  });
+
+  setTimeout(syncClientEntryCard, 150);
+})();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('./sw.js')
+      .then((reg) => console.log('SW registered:', reg.scope))
+      .catch((err) => console.error('SW error:', err));
+  });
+}
+</script>
 </html>
