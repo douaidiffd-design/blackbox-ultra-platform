@@ -714,7 +714,8 @@ customDb[code] = {
         }
     };
 
-    const tFilter = filterTexts[lang] || filterTexts.ar;
+
+        const tFilter = filterTexts[lang] || filterTexts.ar;
    
     const searchEl = document.getElementById("sessionLogsSearchInput");
     const actionEl = document.getElementById("sessionLogsActionFilter");
@@ -2013,26 +2014,31 @@ window.runDemoVinScan = function runDemoVinScan() {
             } catch (e) {}
         }
 
-        function setLanguage(lang) {
-            currentLang = lang;
-            const t = translations[lang] || translations['ar'];
+       function setLanguage(lang) {
+            currentLang = ['ar', 'fr', 'en'].includes(lang) ? lang : 'ar';
+            const t = translations[currentLang] || translations['ar'];
             const root = document.getElementById('htmlRoot');
             const container = document.getElementById('mainContainer');
 
-            if (lang === 'ar') {
-                root.setAttribute('dir', 'rtl');
-                container.style.textAlign = 'right';
-            } else {
-                root.setAttribute('dir', 'ltr');
-                container.style.textAlign = 'left';
+            if (root) {
+                root.setAttribute('lang', currentLang);
+                root.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
             }
 
-            document.getElementById('pageTitle').innerText = t.title;
-            document.getElementById('uiTitle').innerText = t.title;
+            if (container) {
+                container.style.textAlign = currentLang === 'ar' ? 'right' : 'left';
+            }
 
-            const isDark = root.getAttribute('data-theme') === 'dark';
-            document.getElementById('themeBtn').innerText = isDark ? t.themeDay : t.themeNight;
-            document.getElementById('resetBtn').innerText = t.resetBtn;
+            const pageTitleEl = document.getElementById('pageTitle');
+            const uiTitleEl = document.getElementById('uiTitle');
+            if (pageTitleEl && t.title) pageTitleEl.innerText = t.title;
+            if (uiTitleEl && t.title) uiTitleEl.innerText = t.title;
+
+            const isLight = root && root.getAttribute('data-theme') === 'light';
+            const themeBtn = document.getElementById('themeBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            if (themeBtn) themeBtn.innerText = isLight ? t.themeNight : t.themeDay;
+            if (resetBtn && t.resetBtn) resetBtn.innerText = t.resetBtn;
 
             if (document.getElementById('openFeedbackBtn')) {
                 document.getElementById('openFeedbackBtn').innerText = t.fbBtn;
@@ -2048,26 +2054,168 @@ window.runDemoVinScan = function runDemoVinScan() {
                 document.getElementById('userComment').placeholder = t.fbCommentPh;
                 document.getElementById('fbSubmitBtn').innerText = t.fbSubmitBtn;
                 document.getElementById('closeFeedbackBtn').innerText = t.fbCancelBtn;
-                document.getElementById('feedbackModalBox').style.textAlign = (lang === 'ar') ? 'right' : 'left';
+                const fbBox = document.getElementById('feedbackModalBox');
+                if (fbBox) fbBox.style.textAlign = currentLang === 'ar' ? 'right' : 'left';
+                const vinTitleEl = document.getElementById('autoVinSectionTitle');
+            const closeVinBtnEl = document.getElementById('closeAutoVinBtn');
+            if (vinTitleEl) {
+                vinTitleEl.textContent = currentLang === 'fr'
+                    ? 'Diagnostic Automatique par VIN et Constructeur'
+                    : currentLang === 'en'
+                        ? 'Automatic VIN & Manufacturer Diagnostic'
+                        : '(VIN / OBD) التشخيص الأوتوماتيكي حسب رقم الشاسيه';
+            }
+            if (closeVinBtnEl) {
+                closeVinBtnEl.textContent = currentLang === 'fr'
+                    ? 'Fermer et retourner'
+                    : currentLang === 'en'
+                        ? 'Close & Return'
+                        : 'إغلاق والعودة';
+            }
+            }if (document.getElementById('logsFilterBar')) {
+                const fTextsLive = {
+                    ar: {
+                        searchPh: "ابحث بالكود (مثل P0340) أو الوصف أو التاريخ...",
+                        all: "الكل",
+                        confirmed: "فحص مؤكد (Confirmed Fault)",
+                        dictionary: "إضافة للقاموس (Added to Dictionary)",
+                        clear: "مسح الفلتر",
+                        exportCsv: "تصدير CSV"
+                    },
+                    fr: {
+                        searchPh: "Rechercher par code (ex. P0340), description ou date...",
+                        all: "Tous",
+                        confirmed: "Panne confirmée (Confirmed Fault)",
+                        dictionary: "Ajouté au dictionnaire (Added to Dictionary)",
+                        clear: "Effacer le filtre",
+                        exportCsv: "Exporter CSV"
+                    },
+                    en: {
+                        searchPh: "Search by code (e.g. P0340), description, or date...",
+                        all: "All",
+                        confirmed: "Confirmed Fault",
+                        dictionary: "Added to Dictionary",
+                        clear: "Clear Filter",
+                        exportCsv: "Export CSV"
+                    }
+                };
+                const fl = fTextsLive[currentLang] || fTextsLive.ar;
+                const sInput = document.getElementById('sessionLogsSearchInput');
+                const sSelect = document.getElementById('sessionLogsActionFilter');
+                const cBtn = document.getElementById('clearLogsFilterBtn');
+                const eBtn = document.getElementById('exportFilteredLogsBtn');
+
+                if (sInput) {
+                    sInput.placeholder = fl.searchPh;
+                    sInput.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+                }
+                if (sSelect && sSelect.options.length >= 3) {
+                    sSelect.options[0].text = fl.all;
+                    sSelect.options[1].text = fl.confirmed;
+                    sSelect.options[2].text = fl.dictionary;
+                }
+                if (cBtn) cBtn.textContent = fl.clear;
+                if (eBtn) eBtn.textContent = fl.exportCsv;
+                if (typeof renderSessionLogsList === 'function') renderSessionLogsList();
             }
 
-            const keys = ['ai_predictor', 'crowd_solutions', 'voice_diag', 'auto_fixer', 'qr_reports', 'brands', 'store', 'trial', 'auth', 'diagnosis', 'lighting', 'ecu', 'stats', 'admin', 'table', 'solutions', 'matrix', 'hex', 'history', 'print', 'immo', 'scope', 'calc', 'pinout', 'checksum', 'actuator', 'official_report', 'bin-comparator'];
+            const keys = [
+                'ai_predictor', 'crowd_solutions', 'voice_diag', 'auto_fixer', 'qr_reports',
+                'brands', 'store', 'trial', 'auth', 'diagnosis', 'lighting', 'ecu', 'stats',
+                'admin', 'table', 'solutions', 'matrix', 'hex', 'history', 'print', 'immo',
+                'scope', 'calc', 'pinout', 'checksum', 'actuator', 'official_report', 'bin-comparator'
+            ];
+
             keys.forEach(key => {
-                const el = document.getElementById(`lbl-${key === 'bin-comparator' ? 'bin_comparator' : key}`);
+                const elId = key === 'bin-comparator' ? 'lbl-bin_comparator' : `lbl-${key}`;
+                const el = document.getElementById(elId);
                 if (el && t[key]) el.innerText = t[key];
             });
 
             document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
-            document.getElementById(`btn-${lang}`).classList.add('active');
+            const closeVinBtn = document.getElementById('closeAutoVinBtn')
+                || document.querySelector('button[onclick*="closeAutoVinSection"]');
+            if (closeVinBtn) {
+                closeVinBtn.textContent = currentLang === 'fr'
+                    ? 'Fermer et retourner'
+                    : currentLang === 'en'
+                        ? 'Close & Return'
+                        : 'إغلاق والعودة';
+            }
+            const vinCardEl = document.getElementById('lbl-auto_vin')
+                || document.getElementById('lbl-vin_diag')
+                || document.getElementById('lbl-autoVin')
+                || Array.from(document.querySelectorAll('button, a, div, span')).find(el =>
+                    el.children.length === 0 &&
+                    (el.textContent || '').includes('التشخيص الأوتوماتيكي')
+                );
+            if (vinCardEl) {
+                vinCardEl.textContent = currentLang === 'fr'
+                    ? 'Diagnostic Automatique (VIN / OBD)'
+                    : currentLang === 'en'
+                        ? 'Automatic Diagnostic (VIN / OBD)'
+                        : '(VIN / OBD) التشخيص الأوتوماتيكي';
+            }
+            const activeBtn = document.getElementById(`btn-${currentLang}`);
+            if (activeBtn) activeBtn.classList.add('active');
 
             if (activeSectionType) openSection(activeSectionType);
+            if (activeSectionType) {
+                openSection(activeSectionType);
+                if (activeSectionType === 'lighting') {
+                    setTimeout(() => {
+                        const map = {
+                            ar: {
+                                searchPh: "ابحث بالكود (مثل P0340) أو الوصف أو التاريخ...",
+                                all: "الكل",
+                                confirmed: "فحص مؤكد (Confirmed Fault)",
+                                dictionary: "إضافة للقاموس (Added to Dictionary)",
+                                clear: "مسح الفلتر",
+                                exportCsv: "تصدير CSV"
+                            },
+                            fr: {
+                                searchPh: "Rechercher par code (ex. P0340), description ou date...",
+                                all: "Tous",
+                                confirmed: "Panne confirmée (Confirmed Fault)",
+                                dictionary: "Ajouté au dictionnaire (Added to Dictionary)",
+                                clear: "Effacer le filtre",
+                                exportCsv: "Exporter CSV"
+                            },
+                            en: {
+                                searchPh: "Search by code (e.g. P0340), description, or date...",
+                                all: "All",
+                                confirmed: "Confirmed Fault",
+                                dictionary: "Added to Dictionary",
+                                clear: "Clear Filter",
+                                exportCsv: "Export CSV"
+                            }
+                        };
+                        const txt = map[currentLang] || map.ar;
+                        const inp = document.getElementById('sessionLogsSearchInput');
+                        const sel = document.getElementById('sessionLogsActionFilter');
+                        const clr = document.getElementById('clearLogsFilterBtn');
+                        const exp = document.getElementById('exportFilteredLogsBtn');
+                        if (inp) {
+                            inp.placeholder = txt.searchPh;
+                            inp.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+                        }
+                        if (sel && sel.options.length >= 3) {
+                            sel.options[0].text = txt.all;
+                            sel.options[1].text = txt.confirmed;
+                            sel.options[2].text = txt.dictionary;
+                        }
+                        if (clr) clr.textContent = txt.clear;
+                        if (exp) exp.textContent = txt.exportCsv;
+                    }, 80);
+                }
+            }
             if (lastData && activeSectionType === 'diagnosis') {
                 lastData.engineResult = runCoreDiagnosticEngine(lastData.code, lastData.inputValue, currentLang);
                 renderResults(lastData);
             }
         }
-
-        function showDashboard() {
+        window.setLanguage = setLanguage;
+       function showDashboard(){
             activeSectionType = null;
             if (liveDataInterval) clearInterval(liveDataInterval);
             if (oscilloscopeInterval) clearInterval(oscilloscopeInterval);
@@ -2075,7 +2223,7 @@ window.runDemoVinScan = function runDemoVinScan() {
             document.getElementById('dashboardMenu').style.display = 'grid';
             document.getElementById('uiTitle').innerText = translations[currentLang].title;
             lastData = null;
-        }
+        }window.showDashboard = showDashboard;
 
         function openSection(type) {
             activeSectionType = type;
@@ -2312,11 +2460,46 @@ window.runDemoVinScan = function runDemoVinScan() {
                         <button class="action-btn clear-btn" onclick="clearAllSavedLogs(); alert('${t.msgClearedLogs}');">${t.clearLogsBtn}</button>
                         <h4 style="color:var(--accent-color); margin-top:16px; font-size:15px;">${t.logsHistoryHeader}</h4>
              
+           `;
+            const fTexts = {
+                ar: {
+                    searchPh: "ابحث بالكود (مثل P0340) أو الوصف أو التاريخ...",
+                    all: "الكل",
+                    confirmed: "فحص مؤكد (Confirmed Fault)",
+                    dictionary: "إضافة للقاموس (Added to Dictionary)",
+                    clear: "مسح الفلتر",
+                    exportCsv: "تصدير CSV",
+                    resultsInit: "النتائج: 0 من 0"
+                },
+                fr: {
+                    searchPh: "Rechercher par code (ex. P0340), description ou date...",
+                    all: "Tous",
+                    confirmed: "Panne confirmée (Confirmed Fault)",
+                    dictionary: "Ajouté au dictionnaire (Added to Dictionary)",
+                    clear: "Effacer le filtre",
+                    exportCsv: "Exporter CSV",
+                    resultsInit: "Résultats : 0 sur 0"
+                },
+                en: {
+                    searchPh: "Search by code (e.g. P0340), description, or date...",
+                    all: "All",
+                    confirmed: "Confirmed Fault",
+                    dictionary: "Added to Dictionary",
+                    clear: "Clear Filter",
+                    exportCsv: "Export CSV",
+                    resultsInit: "Results: 0 of 0"
+                }
+            };
+            const ft = fTexts[currentLang] || fTexts.ar;
+            const inputDir = currentLang === "ar" ? "rtl" : "ltr";
+
+            html += `
             <div id="logsFilterBar" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center;">
                 <input
                     type="text"
                     id="sessionLogsSearchInput"
-                    placeholder="ابحث بالكود (مثل P0340) أو الوصف أو التاريخ..."
+                    dir="${inputDir}"
+                    placeholder="${ft.searchPh}"
                     oninput="renderSessionLogsList()"
                     style="flex: 1; min-width: 200px; padding: 8px 12px; border-radius: 6px; border: 1px solid #444; background: #1e1e1e; color: #fff;"
                 />
@@ -2325,9 +2508,9 @@ window.runDemoVinScan = function runDemoVinScan() {
                     onchange="renderSessionLogsList()"
                     style="padding: 8px 10px; border-radius: 6px; border: 1px solid #444; background: #1e1e1e; color: #fff;"
                 >
-                    <option value="ALL">الكل</option>
-                    <option value="CONFIRMED">فحص مؤكد (Confirmed Fault)</option>
-                    <option value="DICTIONARY">إضافة للقاموس (Added to Dictionary)</option>
+                    <option value="ALL">${ft.all}</option>
+                    <option value="CONFIRMED">${ft.confirmed}</option>
+                    <option value="DICTIONARY">${ft.dictionary}</option>
                 </select>
                 <button
                     type="button"
@@ -2335,7 +2518,7 @@ window.runDemoVinScan = function runDemoVinScan() {
                     onclick="clearSessionLogsFilter()"
                     style="padding: 8px 14px; border-radius: 6px; border: none; background: #374151; color: #fff; cursor: pointer;"
                 >
-                    مسح الفلتر
+                    ${ft.clear}
                 </button>
                 <button
                     type="button"
@@ -2343,17 +2526,15 @@ window.runDemoVinScan = function runDemoVinScan() {
                     onclick="exportFilteredSessionLogsCSV()"
                     style="padding: 8px 14px; border-radius: 6px; border: none; background: #0f766e; color: #fff; cursor: pointer;"
                 >
-                    تصدير CSV
+                    ${ft.exportCsv}
                 </button>
                 <span id="logsFilterCount" style="font-size: 13px; color: #cbd5e1; padding: 0 4px;">
-                   <span id="logsFilterCount" style="font-size: 13px; color: #cbd5e1; padding: 0 4px;">
-            ${(typeof currentLang !== "undefined" && currentLang === "fr") ? "Résultats : 0 sur 0" : ((typeof currentLang !== "undefined" && currentLang === "en") ? "Results: 0 of 0" : "النتائج: 0 من 0")}
-        </span>
+                    ${ft.resultsInit}
                 </span>
             </div>
             <div id="dailyLogsContainer" style="max-height:240px; overflow-y:auto; margin-top:8px; padding-top:6px; scroll-padding-top:6px;"></div>
-        `;
-        setTimeout(renderSessionLogsList, 50);         
+            `;
+            setTimeout(renderSessionLogsList, 50);
             }      else if (type === 'ecu') {
                 html += `
                     <div class="tool-card">
@@ -2552,7 +2733,7 @@ window.runDemoVinScan = function runDemoVinScan() {
                 renderResults(lastData);
             }
         }
-
+window.openSection = openSection;
         function manualSaveSessionLog() {
             const t = translations[currentLang];
             if (lastData) {
@@ -3277,20 +3458,9 @@ async function autoPushCodeToFlask(codeObj) {
     </script>
 
     <script>
-        window.setLanguage = function (lang) {
-            if (typeof applyAutoVinTranslations === "function") {
-                applyAutoVinTranslations(lang);
-            }
-            document.documentElement.lang = lang;
-            document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-        };
-        window.setLanguage = function (lang) {
-            if (typeof applyAutoVinTranslations === "function") {
-                applyAutoVinTranslations(lang);
-            }
-            document.documentElement.lang = lang;
-            document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-        };
+        if (typeof applyAutoVinTranslations === "function") {
+    applyAutoVinTranslations(currentLang);
+}
 
         window.syncWithFlaskServer = async function () {
             try {
