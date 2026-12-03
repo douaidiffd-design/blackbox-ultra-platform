@@ -31,6 +31,17 @@
                 width: 100% !important;
                 margin-bottom: 10px;
             }
+            .card, .menu-card, .grid-item, [class*="card"] {
+    padding: 8px 6px;
+    min-width: 0;
+  }
+
+  .card img, .card svg, .card i, .menu-card img, .menu-card svg, .menu-card i, .icon, [class*="card"] img, [class*="card"] svg {
+    width: 26px !important;
+    height: 26px !important;
+    font-size: 26px !important;
+    margin: 0 auto 4px auto;
+  }
         }
         :root {
             --bg-color: #121212;
@@ -1816,7 +1827,7 @@
 
         const translations = {
             ar: {
-                title: "منصة التشخيص الذكية لوحدات التحكم (Smart ECU Diagnostic Platform)",
+                title: "منصة التشخيص الذكية لوحدات التحكم ",
                 themeDay: "☀️ الوضع النهاري", themeNight: "🌙 الوضع الليلي", resetBtn: "↩️ القائمة الرئيسية",
                 fbBtn: "💬 تقييم المنصة والملاحظات", fbTitle: "رأيك يهمنا لتطوير المنصة", fbSub: "أخبرنا عن تجربتك أو أي مشكلة واجهتك:", fbNameLbl: "اسم المستخدم أو الورشة (اختياري):", fbNamePh: "الاسم الكريم...", fbRatingLbl: "تقييم الأداء:", fbOpt1: "⭐⭐⭐⭐⭐ ممتاز", fbOpt2: "⭐⭐⭐⭐ جيد جداً", fbOpt3: "⭐⭐⭐ مقبول يحتاج تحسين", fbCommentLbl: "الملاحظات أو المقترحات:", fbCommentPh: "اكتب ملاحظاتك هنا...", fbSubmitBtn: "إرسال الملاحظة", fbCancelBtn: "إلغاء", fbAlert: "شكراً لك! تم استلام ملاحظتك بنجاح ومساعدتنا في تحسين المنصة.",
                 adminPrompt: "الرجاء إدخال رمز المسؤول (Admin PIN):", adminGranted: "تم التحقق بنجاح. مرحباً بك في لوحة المسؤول.", adminDenied: "رمز خاطئ! تم رفض الوصول.",
@@ -2400,7 +2411,26 @@
             const resetBtn = document.getElementById('resetBtn');
             if (themeBtn) themeBtn.innerText = isLight ? t.themeNight : t.themeDay;
             if (resetBtn && t.resetBtn) resetBtn.innerText = t.resetBtn;
+const pwaInstallBtn = document.getElementById('installAppBtn') || document.getElementById('pwaInstallBtn');
+const flaskSyncBtn = document.getElementById('flaskSyncBtn');
 
+if (pwaInstallBtn) {
+  pwaInstallBtn.innerText =
+    lang === 'fr'
+      ? "🛠️ Installer l'app"
+      : lang === 'en'
+        ? '🛠️ Install App'
+        : '🛠️ تثبيت التطبيق';
+}
+
+if (flaskSyncBtn) {
+  flaskSyncBtn.innerText =
+    lang === 'fr'
+      ? '🔄 Synchroniser Flask'
+      : lang === 'en'
+        ? '🔄 Sync Flask'
+        : '🔄 مزامنة Flask';
+}
             if (document.getElementById('openFeedbackBtn')) {
                 document.getElementById('openFeedbackBtn').innerText = t.fbBtn;
                 document.getElementById('fbTitle').innerText = t.fbTitle;
@@ -3832,5 +3862,140 @@
             }
         })();
     </script>
+    <script>
+(function enableWebOfflineFirstMode() {
+  const LOCAL_API_BASE = "http://127.0.0.1:5000/api";
+  const isLocalHost =
+    location.hostname === "127.0.0.1" || location.hostname === "localhost";
+
+  async function isLocalFlaskReachable(timeoutMs = 1200) {
+    if (!isLocalHost && typeof window.FORCE_LOCAL_FLASK !== "true") {
+      return false;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(`${LOCAL_API_BASE}/health`, {
+        signal: controller.signal,
+        cache: "no-store"
+      });
+      return !!(res && res.ok);
+    } catch (_) {
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // استبدال آمن لدالة الطلب المحمي لتجنب prompt أو تعطل الشبكة عند غياب السيرفر
+  window.secureApiFetch = async function (url, options = {}) {
+    const method = (options.method || "GET").toUpperCase();
+    const isWriteOrDelete =
+      method === "POST" || method === "PUT" || method === "DELETE";
+
+    const headers = { ...(options.headers || {}) };
+    if (isWriteOrDelete) {
+      const token = (sessionStorage.getItem("smart_ecu_tech_token") || "").trim();
+      if (token) {
+        headers["X-Tech-Token"] = token;
+      }
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1800);
+    try {
+      return await fetch(url, {
+        ...options,
+        headers,
+        signal: controller.signal
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  // مزامنة سلسة تعتمد على التخزين المحلي عند غياب السيرفر المحلي
+  window.syncWithFlaskServer = async function () {
+    const btn = document.getElementById("flaskSyncBtn");
+    const originalText = btn ? btn.innerText : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.innerText = "⏳ ...";
+    }
+
+    try {
+      const reachable = await isLocalFlaskReachable();
+      if (typeof renderDictionaryList === "function") renderDictionaryList();
+      if (typeof renderSessionLogsList === "function") renderSessionLogsList();
+
+      if (!reachable) {
+        const msg =
+          typeof currentLang !== "undefined" && currentLang === "fr"
+            ? "ℹ️ Mode Web actif : données enregistrées localement (serveur 127.0.0.1:5000 absent)."
+            : typeof currentLang !== "undefined" && currentLang === "en"
+              ? "ℹ️ Web Mode active: data saved locally (127.0.0.1:5000 server not running)."
+              : "ℹ️ وضع الويب نشط: تم الاعتماد على الحفظ المحلي لعدم توفر سيرفر 127.0.0.1:5000.";
+        console.info(msg);
+        return;
+      }
+
+      // في حال توفر السيرفر المحلي فعلاً، يتم إرسال البيانات المحلية بهدوء
+      const customDb =
+        typeof getCustomDictionary === "function" ? getCustomDictionary() : {};
+      const localLogs =
+        typeof getSessionLogs === "function" ? getSessionLogs() : [];
+
+      await window.secureApiFetch(`${LOCAL_API_BASE}/sync-all`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          codes: Object.keys(customDb).map((code) => ({
+            code,
+            desc_ar: customDb[code].ar || "",
+            desc_fr: customDb[code].fr || customDb[code].ar || "",
+            desc_en: customDb[code].en || customDb[code].ar || ""
+          })),
+          logs: localLogs.map((item) => ({
+            code: item.code || "SYSTEM",
+            description: item.description || "",
+            action_type: item.action || "sync",
+            log_time: item.time || new Date().toLocaleString()
+          }))
+        })
+      });
+    } catch (err) {
+      console.warn("Web mode fallback active:", err);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = originalText || "🔄 مزامنة";
+      }
+    }
+  };
+
+  // الإرسال التلقائي للكود لا يعطل الإضافة المحلية إذا لم يكن السيرفر متاحاً
+  window.autoPushCodeToFlask = async function (codeObj) {
+    if (!codeObj || !codeObj.code) return false;
+    const reachable = await isLocalFlaskReachable(900);
+    if (!reachable) return false;
+
+    try {
+      const res = await window.secureApiFetch(`${LOCAL_API_BASE}/codes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: codeObj.code,
+          desc_ar: codeObj.desc_ar || codeObj.ar || `كود عطل ${codeObj.code}`,
+          desc_fr: codeObj.desc_fr || codeObj.fr || codeObj.desc_ar || "",
+          desc_en: codeObj.desc_en || codeObj.en || codeObj.desc_ar || ""
+        })
+      });
+      return !!(res && res.ok);
+    } catch (_) {
+      return false;
+    }
+  };
+})();
+</script>
 </body>
 </html>
