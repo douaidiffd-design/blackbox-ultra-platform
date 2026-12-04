@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title id="pageTitle">منصة التشخيص الذكية لوحدات التحكم (Smart ECU Diagnostic Platform)</title>
+    <title id="pageTitle">منصة التشخيص الذكية لوحدات التحكم</title>
     <link rel="manifest" id="dynamicManifest" href="manifest.json">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛠️</text></svg>">
     <meta name="theme-color" content="#00adb5">
@@ -32,16 +32,16 @@
                 margin-bottom: 10px;
             }
             .card, .menu-card, .grid-item, [class*="card"] {
-    padding: 8px 6px;
-    min-width: 0;
-  }
+                padding: 8px 6px;
+                min-width: 0;
+            }
 
-  .card img, .card svg, .card i, .menu-card img, .menu-card svg, .menu-card i, .icon, [class*="card"] img, [class*="card"] svg {
-    width: 26px !important;
-    height: 26px !important;
-    font-size: 26px !important;
-    margin: 0 auto 4px auto;
-  }
+            .card img, .card svg, .card i, .menu-card img, .menu-card svg, .menu-card i, .icon, [class*="card"] img, [class*="card"] svg {
+                width: 26px !important;
+                height: 26px !important;
+                font-size: 26px !important;
+                margin: 0 auto 4px auto;
+            }
         }
         :root {
             --bg-color: #121212;
@@ -313,39 +313,6 @@
             background: rgba(20, 28, 42, 0.65);
         }
 
-        .auto-vin-header {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-
-        .auto-vin-controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .vin-input-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-
-        .vin-input-row input {
-            flex: 1;
-            min-width: 220px;
-            padding: 8px 12px;
-            border-radius: 8px;
-            border: 1px solid #475569;
-            font-family: monospace;
-            text-transform: uppercase;
-        }
-
         .vin-status-banner {
             padding: 10px 12px;
             border-radius: 8px;
@@ -353,40 +320,6 @@
             background: rgba(14, 165, 233, 0.14);
             border-inline-start: 4px solid #0ea5e9;
             font-size: 0.95rem;
-        }
-
-        .vehicle-info-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-
-        .info-box {
-            padding: 10px 12px;
-            border-radius: 8px;
-            background: rgba(15, 23, 42, 0.55);
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .info-label {
-            font-size: 0.85rem;
-            opacity: 0.8;
-        }
-
-        .dtc-auto-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .dtc-auto-table th,
-        .dtc-auto-table td {
-            border: 1px solid rgba(148, 163, 184, 0.25);
-            padding: 8px 10px;
-            text-align: start;
         }
 
         .client-grid-3x2 {
@@ -445,7 +378,7 @@
             <button class="lang-btn" id="btn-en" onclick="setLanguage('en')">English</button>
         </div>
 
-        <h2 id="uiTitle">منصة التشخيص الذكية لوحدات التحكم (Smart ECU Diagnostic Platform)</h2>
+        <h2 id="uiTitle">منصة التشخيص الذكية لوحدات التحكم</h2>
 
         <div id="dashboardMenu">
             <div class="app-card" onclick="openClientModeSection()" style="background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);">
@@ -580,12 +513,10 @@
                 <button id="btnConnectSerial" type="button" onclick="if(typeof connectObdSerialAndScan === 'function') connectObdSerialAndScan();" style="background: #0284c7; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;">اتصال تسلسلي (Serial)</button>
                 <button id="btnScanBackend" type="button" onclick="if(typeof scanViaBackendOrDemo === 'function') scanViaBackendOrDemo();" style="background: #7c3aed; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;">فحص عبر الخادم</button>
                 <button id="btnDemoScan" type="button" onclick="if(typeof runDemoVinScan === 'function') runDemoVinScan();" style="background: #d97706; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;">تجربة فحص (Demo)</button>
+                <button id="close
                 <button id="closeAutoVinBtn" type="button" onclick="closeAutoVinSection()" style="background: #ef4444; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;">إغلاق والعودة</button>
-            </div>
         </div>
-
-        <div id="vinStatusBanner" class="vin-status-banner">جاهز لقراءة رقم الشاسيه (VIN) أو بدء الفحص.</div>
-
+        <div id="vinStatusBanner" class="vin-status-banner" dir="rtl">جاهز لقراءة رقم الشاسيه (VIN) أو بدء الفحص.</div>
         <div style="margin-bottom: 16px;">
             <label id="vinInputLabel" for="vinCodeInput" style="display: block; margin-bottom: 6px; color: #cbd5e1;">رقم الشاسيه (VIN)</label>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
@@ -810,10 +741,6 @@
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#39;");
-        }
-
-        function isValidDtcCode(code) {
-            return /^[PCBU][0-9A-F]{4}$/.test(String(code ?? "").toUpperCase().trim());
         }
 
         function getCustomDictionary() {
@@ -1361,7 +1288,6 @@
                     thSystem: "النظام / الفئة",
                     thBrand: "تخصيص الشركة المصنّعة",
                     thDesc: "الوصف التشخيصي",
-                    emptyRow: "لم يتم قراءة أكواد أعطال بعد.",
                     unknownMfg: "شركة غير مسجلة في الجدول (فحص قياسي OBD-II)",
                     unknownRegion: "غير محدد",
                     defaultEcus: "ECM / TCM / ABS / SRS / CAN",
@@ -1391,7 +1317,6 @@
                     thSystem: "Système / Catégorie",
                     thBrand: "Spécificité Constructeur",
                     thDesc: "Description Diagnostique",
-                    emptyRow: "Aucun code défaut lu pour le moment.",
                     unknownMfg: "Constructeur non listé (Diagnostic générique OBD-II)",
                     unknownRegion: "Non spécifié",
                     defaultEcus: "ECM / TCM / ABS / SRS / CAN",
@@ -1421,7 +1346,6 @@
                     thSystem: "System / Category",
                     thBrand: "Manufacturer Context",
                     thDesc: "Diagnostic Description",
-                    emptyRow: "No DTC codes read yet.",
                     unknownMfg: "Manufacturer not in table (Generic OBD-II)",
                     unknownRegion: "Unspecified",
                     defaultEcus: "ECM / TCM / ABS / SRS / CAN",
@@ -1810,6 +1734,30 @@
                     const mfgInfo = decodeVin(lastScanState.vin);
                     renderDiagnosedDtcs(lastScanState.dtcs, mfgInfo);
                 }
+                const activeLang = (typeof lang !== 'undefined' && lang)
+        ? lang
+        : ((typeof currentLang !== 'undefined' && currentLang) ? currentLang : 'ar');
+
+    const closeAutoVinBtn = document.getElementById('closeAutoVinBtn');
+    if (closeAutoVinBtn) {
+        const closeTexts = {
+            ar: 'إغلاق والعودة',
+            en: 'Close & Return',
+            fr: 'Fermer et Retour'
+        };
+        closeAutoVinBtn.innerText = closeTexts[activeLang] || closeTexts.ar;
+    }
+
+    const vinStatusBanner = document.getElementById('vinStatusBanner');
+    if (vinStatusBanner) {
+        const bannerTexts = {
+            ar: 'جاهز لقراءة رقم الشاسيه (VIN) أو بدء الفحص.',
+            en: 'Ready to read VIN or start diagnostic scan.',
+            fr: 'Prêt à lire le VIN ou lancer le diagnostic.'
+        };
+        vinStatusBanner.dir = (activeLang === 'ar') ? 'rtl' : 'ltr';
+        vinStatusBanner.innerText = bannerTexts[activeLang] || bannerTexts.ar;
+    }
             }
 
             window.applyAutoVinTranslations = applyAutoVinTranslations;
@@ -1827,7 +1775,7 @@
 
         const translations = {
             ar: {
-                title: "منصة التشخيص الذكية لوحدات التحكم ",
+                title: "منصة التشخيص الذكية لوحدات التحكم",
                 themeDay: "☀️ الوضع النهاري", themeNight: "🌙 الوضع الليلي", resetBtn: "↩️ القائمة الرئيسية",
                 fbBtn: "💬 تقييم المنصة والملاحظات", fbTitle: "رأيك يهمنا لتطوير المنصة", fbSub: "أخبرنا عن تجربتك أو أي مشكلة واجهتك:", fbNameLbl: "اسم المستخدم أو الورشة (اختياري):", fbNamePh: "الاسم الكريم...", fbRatingLbl: "تقييم الأداء:", fbOpt1: "⭐⭐⭐⭐⭐ ممتاز", fbOpt2: "⭐⭐⭐⭐ جيد جداً", fbOpt3: "⭐⭐⭐ مقبول يحتاج تحسين", fbCommentLbl: "الملاحظات أو المقترحات:", fbCommentPh: "اكتب ملاحظاتك هنا...", fbSubmitBtn: "إرسال الملاحظة", fbCancelBtn: "إلغاء", fbAlert: "شكراً لك! تم استلام ملاحظتك بنجاح ومساعدتنا في تحسين المنصة.",
                 adminPrompt: "الرجاء إدخال رمز المسؤول (Admin PIN):", adminGranted: "تم التحقق بنجاح. مرحباً بك في لوحة المسؤول.", adminDenied: "رمز خاطئ! تم رفض الوصول.",
@@ -1842,7 +1790,7 @@
                 official_report: "تقارير الورشة الرسمية المعتمدة", "bin-comparator": "مقارنة الملفات الثنائية (Hex Diff)",
                 backBtn: "⬅ العودة للقائمة الرئيسية",
 
-                aiTitle: "محرك الذكاء الاصطناعي التنبئي للأعطال (AI Fault Predictor)",
+                aiTitle: "محرك الذكاء الاصطناعي التنبئي للأعطال",
                 aiSub: "تحليل بيانات المحرك الحية للتنبؤ بالمشاكل قبل تفاقمها:",
                 aiBtn: "🔍 تحليل تنبؤات حالة المحرك الآن", aiResult: "🤖 <strong>تحليل الذكاء الاصطناعي:</strong> تم فحص تذبذب حساس الأكسجين وقراءات الوقود الحية.<br>💡 <em>تنبيه استباقي:</em> أداء المحرك مستقر بنسبة 99% ولا توجد أعطال وشيكة.",
 
@@ -1851,11 +1799,11 @@
                 crowdCode: "كود العطل:", crowdSolutionText: "خطوات الإصلاح المقترحة:",
                 submitCrowdBtn: "📤 مشاركة الحل مع المجتمع العالمي", crowdSuccess: "✔️ تم نشر الحل في قاعدة البيانات السحابية العالمية!",
 
-                voiceTitle: "نظام التوجيه الصوتي للورشات (Hands-Free Diagnostics)",
+                voiceTitle: "نظام التوجيه الصوتي للورشات",
                 voiceSub: "الموزع الصوتي الذكي يتلقى الأوامر وينطق بالرد التفاعلي باللغة العربية والفرنسية والإنجليزية:",
                 startVoiceBtn: "🎙️ بدء تشغيل الموزع الصوتي الفوري",
 
-                autoFixerTitle: "المساعد الذكي لإصلاح الخرائط تلقائياً (Auto ECU Map Fixer)",
+                autoFixerTitle: "المساعد الذكي لإصلاح الخرائط تلقائياً",
                 autoFixerSub: "تعديل الخرائط، تصحيح Checksum وإلغاء الأكواد بضغطة زر:",
                 runAutoFixBtn: "⚡ تشغيل المعالجة والفلترة التلقائية", autoFixSuccess: "⚡ <strong>تمت المعالجة التلقائية:</strong> تم تصحيح بصمة Checksum بنجاح وإلغاء الأكواد المزعجة (DTC Off).",
 
@@ -1865,8 +1813,8 @@
 
                 brandsTitle: "نظام اختيار ماركات السيارات وأنظمة الفحص المتقدمة",
                 brandsSub: "اختر ماركة السيارة ونظام التحكم المراد فحصه تماماً مثل الأجهزة الاحترافية:",
-                selectBrandLabel: "اختر ماركة السيارة (Manufacturer):",
-                selectSystemLabel: "اختر النظام الفرعي (ECU System):",
+                selectBrandLabel: "اختر ماركة السيارة:",
+                selectSystemLabel: "اختر النظام الفرعي:",
                 initConnBtn: "⚡ بدء الاتصال وفحص النظام المحدد",
                 vinLabelReport: "رقم الهيكل (VIN):",
                 clientLabelReport: "اسم العميل:",
@@ -1880,14 +1828,14 @@
                 orderSentMsg: "✔️ تم إرسال طلبك بنجاح!",
 
                 trialTitle: "لوحة محاكي النبضات وقراءات الحساسات التجريبية",
-                sensor1: "حساس الجهد الكهربائي (Voltage Sensor):", sensor2: "معدل تدفق الإشارة (Signal Flow):", sensor3: "حالة النظام التجريبي (Trial Status):",
+                sensor1: "حساس الجهد الكهربائي:", sensor2: "معدل تدفق الإشارة:", sensor3: "حالة النظام التجريبي:",
                 runTest: "تشغيل محاكاة الاختبار التجريبي",
 
                 authTitle: "إدارة الحسابات وباقات الاشتراك الإلكتروني",
                 loginHeader: "تسجيل دخول المستخدم", emailLabel: "البريد الإلكتروني:", passLabel: "كلمة المرور:", loginBtn: "دخول الحساب",
-                plansHeader: "باقات التشخيص (الشهرية والسنوية)", plan1Title: "الباقة الشهرية (Monthly Pro)", plan1Price: "2,500 دج / شهرياً ($25)", plan1Desc: "فحص قياسي + دعم الأكواد الحية وتعديل ECU لمدة شهر",
-                plan2Title: "الباقة السنوية الشاملة (Annual VIP)", plan2Price: "24,000 دج / سنوية ($220)", plan2Desc: "اشتراك سنوي كامل + تحديثات مجانية وتصدير تقارير غير محدود", subscribeNow: "اشترك الآن (الدفع الإلكتروني)",
-                paymentTitle: "بوابة الدفع الإلكتروني الآمنة (CIB / Edahabia / Visa)", cardHolder: "اسم حامل البطاقة:", cardNumber: "رقم البطاقة (16 رقم):", cardExp: "تاريخ الصلاحية (MM/YY):", cardCvv: "رمز الأمان (CVV):", payNowBtn: "إتمام الدفع وتفعيل الاشتراك فوري", paySuccess: "تم الدفع وتفعيل الاشتراك بنجاح! مرحباً بك في الباقة الاحترافية.",
+                plansHeader: "باقات التشخيص (الشهرية والسنوية)", plan1Title: "الباقة الشهرية", plan1Price: "2,500 دج / شهرياً ($25)", plan1Desc: "فحص قياسي + دعم الأكواد الحية وتعديل ECU لمدة شهر",
+                plan2Title: "الباقة السنوية الشاملة", plan2Price: "24,000 دج / سنوية ($220)", plan2Desc: "اشتراك سنوي كامل + تحديثات مجانية وتصدير تقارير غير محدود", subscribeNow: "اشترك الآن (الدفع الإلكتروني)",
+                paymentTitle: "بوابة الدفع الإلكتروني الآمنة", cardHolder: "اسم حامل البطاقة:", cardNumber: "رقم البطاقة (16 رقم):", cardExp: "تاريخ الصلاحية (MM/YY):", cardCvv: "رمز الأمان (CVV):", payNowBtn: "إتمام الدفع وتفعيل الاشتراك فوري", paySuccess: "تم الدفع وتفعيل الاشتراك بنجاح! مرحباً بك في الباقة الاحترافية.",
 
                 diagTitle: "نظام فحص وتشخيص الأعطال عبر القلب النابض",
                 connectUsb: "🔌 ربط عبر USB (Serial)", connectBt: "📡 ربط عبر Bluetooth (ELM327 حقيقي)", connStatus: "حالة الاتصال بالسيارة:",
@@ -1896,21 +1844,21 @@
                 quickScanBtn: "⚡ فحص شامل لجميع الوحدات (Quick Scan)",
                 quickScanHeader: "🔍 نتائج الفحص الشامل (Quick Scan):",
                 exportReportBtn: "📄 تصدير تقرير فحص احترافي (PDF / طباعة)", cloudSyncBtn: "☁️ مزامنة الجلسة مع الخادم السحابي",
-                liveDataHeader: "📡 بيانات المحرك الحية المباشرة (Live Stream):", rpmLabel: "سرعة المحرك (RPM):", tempLabel: "حرارة المحرك (Coolant Temp):", speedLabel: "سرعة السيارة (Vehicle Speed):",
+                liveDataHeader: "📡 بيانات المحرك الحية المباشرة:", rpmLabel: "سرعة المحرك (RPM):", tempLabel: "حرارة المحرك:", speedLabel: "سرعة السيارة:",
 
                 status: "حالة النظام", code: "كود العطل", desc: "الوصف والترجمة الذكية", severity: "مستوى الخطورة", source: "مصدر الكود", power: "قوة الإشارة المعيارية",
-                valStatusActive: "نشط وجاهز (Active)", valSourceECM: "وحدة التحكم الرئيسية ECM", valPowerOptimal: "99.8% (مثالي)",
-                sevHigh: "عالي (High)", sevMedium: "متوسط (Medium)", sevCritical: "حرج (Critical)", sevLow: "منخفض (Low)",
+                valStatusActive: "نشط وجاهز", valSourceECM: "وحدة التحكم الرئيسية ECM", valPowerOptimal: "99.8% (مثالي)",
+                sevHigh: "عالي", sevMedium: "متوسط", sevCritical: "حرج", sevLow: "منخفض",
                 dtcConfirmedTitle: "🚨 [عطل حقيقي مؤكد بنسبة 100%]", dtcFilteredTitle: "🛡️ [تم حجب التشويش العابر بنجاح]",
 
-                lightingTitle: "إدارة الإضاءة الذكية والسجل اليومي والليلي", lightingMode: "وضع الإضاءة المفضل:", modeNight: "الوضع الليلي (Night Mode)", modeDay: "الوضع النهاري (Day Mode)", saveLogBtn: "حفظ جلسة الفحص الحالية في السجل", clearLogsBtn: "🗑️ مسح جميع السجلات المحفوظة", logsHistoryHeader: "📋 سجل العمليات والأكواد المحفوظة:",
+                lightingTitle: "إدارة الإضاءة الذكية والسجل اليومي والليلي", lightingMode: "وضع الإضاءة المفضل:", modeNight: "الوضع الليلي", modeDay: "الوضع النهاري", saveLogBtn: "حفظ جلسة الفحص الحالية في السجل", clearLogsBtn: "🗑️ مسح جميع السجلات المحفوظة", logsHistoryHeader: "📋 سجل العمليات والأكواد المحفوظة:",
                 msgAddedLog: "تم حفظ الجلسة في السجل بنجاح!", msgClearedLogs: "تم مسح كافة السجلات الحالية.",
 
-                ecuTitle: "برمجة وتعديل وحدات التحكم (ECU Tuning & Mapping)", ecuSelect: "اختر نوع ملف الخريطة البرمجية (ECU Map File):", mapOption1: "Bosch EDC17 / MED17 (Diesel & Gasoline)", mapOption2: "Siemens / Continental SIMOS", mapOption3: "Delphi DCM / MT80", ecuActionBtn: "تحليل ومعايرة خريطة وحدة التحكم", ecuSuccess: "تمت معايرة الخريطة وتحسين التدفق البرمجي بنجاح!",
+                ecuTitle: "برمجة وتعديل وحدات التحكم", ecuSelect: "اختر نوع ملف الخريطة البرمجية:", mapOption1: "Bosch EDC17 / MED17", mapOption2: "Siemens / Continental SIMOS", mapOption3: "Delphi DCM / MT80", ecuActionBtn: "تحليل ومعايرة خريطة وحدة التحكم", ecuSuccess: "تمت معايرة الخريطة وتحسين التدفق البرمجي بنجاح!",
 
                 statsTitle: "لوحة إحصائيات المشتركين والنظام", statLabel1: "إجمالي المشتركين النشطين", statLabel2: "عمليات الفحص الناجحة اليوم", statLabel3: "معدل دقة التشخيص", statLabel4: "وحدات التحكم المتصلة",
 
-                adminTitle: "لوحة التحكم والمراقبة الخاصة بالمسؤول (Admin Panel)", adminPassLabel: "كلمة مرور المسؤول الأمنية:", adminBtn: "الدخول للوحة التحكم الآمنة", adminSuccess: "🔓 تم تسجيل الدخول بنجاح!",
+                adminTitle: "لوحة التحكم والمراقبة الخاصة بالمسؤول", adminPassLabel: "كلمة مرور المسؤول الأمنية:", adminBtn: "الدخول للوحة التحكم الآمنة", adminSuccess: "🔓 تم تسجيل الدخول بنجاح!",
 
                 tableTitle: "جدول فحص وتشخيص أعطال السيارات الشامل والتفاعلي", tableSub: "أدخل الكود فقط (وسيقوم النظام بجلب وترجمة الوصف آلياً وحفظه في السجل):", newCodeLabel: "أدخل كود العطل (إلزامي):", newDescLabel: "وصف العطل وترجمته (اختياري - يملأ آلياً):", placeholderDesc: "اتركه فارغاً للتوليد والترجمة التلقائية...", addCodeBtn: "⚡ جلب القراءة الذكية وإضافة الكود للجدول", dictionaryHeader: "الأكواد المسجلة في القاموس (تظهر الإضافات الجديدة في الأعلى):",
 
@@ -1918,23 +1866,23 @@
 
                 matrixTitle: "مصفوفة ترابط الأعطال المتقدمة", matrixSub: "أدخل أكواد الأعطال مفصولة بفاصلة (مثال: P0300, P0171) لتحليل السبب الجذري المشترك:", matrixPlaceholder: "P0300, P0171...", matrixSearchBtn: "تحليل الترابط الجذري",
 
-                hexTitle: "معاينة ملفات الخرائط (Hex / Bin Viewer)", hexSub: "تحميل ومحاكاة قراءة ملف Bin للسيارة:", hexSimBtn: "محاكاة تحليل الملف وبصمة Checksum", checksumVerifiedMsg: "✔️ تم التحقق من بصمة Checksum بنجاح!",
+                hexTitle: "معاينة ملفات الخرائط (Hex / Bin)", hexSub: "تحميل ومحاكاة قراءة ملف Bin للسيارة:", hexSimBtn: "محاكاة تحليل الملف وبصمة Checksum", checksumVerifiedMsg: "✔️ تم التحقق من بصمة Checksum بنجاح!",
 
                 historyTitle: "سجل تاريخ أعطال السيارة (برقم الهيكل VIN)", historySub: "أدخل رقم الهيكل (VIN) الخاص بالسيارة لاستعراض سجل الأعطال السابق بالورشة:", historyPlaceholder: "مثال: WBA3B5C04FP123456", historySearchBtn: "استعلام عن السجل التاريخي", vinFoundMsg: "✔️ تم العثور على سجلات العطل لهذا الرقم.",
 
                 printTitle: "طباعة وتصدير أدلة الإصلاح وخطوات الحل", printSub: "أدخل كود العطل أو اسم المشكلة لطباعة دليل الإصلاح المعتمد للفنيين:", printPlaceholder: "أدخل الكود (مثال: P0300)...", printBtn: "🖨️ طباعة دليل الإصلاح وخطوات الحل فوري",
 
-                immoTitle: "برمجة المفاتيح ونظام منع السرقة (Immobilizer & Key Matching)", immoSub: "أدخل رمز الأمان (PIN Code) ورقم الهيكل (VIN) لمزامنة وبرمجة مفتاح جديد:", pinLabel: "رمز الأمان (PIN Code - 4 Digits):", vinLabel: "رقم الهيكل (VIN - 17 Chars):", progKeyBtn: "🔑 بدء عملية برمجة ومزامنة المفتاح", immoSuccess: "تمت برمجة المفتاح ومزامنة نظام منع السرقة بنجاح تام!",
+                immoTitle: "برمجة المفاتيح ونظام منع السرقة", immoSub: "أدخل رمز الأمان (PIN Code) ورقم الهيكل (VIN) لمزامنة وبرمجة مفتاح جديد:", pinLabel: "رمز الأمان (4 أرقام):", vinLabel: "رقم الهيكل (17 خانة):", progKeyBtn: "🔑 بدء عملية برمجة ومزامنة المفتاح", immoSuccess: "تمت برمجة المفتاح ومزامنة نظام منع السرقة بنجاح تام!",
 
-                scopeTitle: "الرسم البياني الحي للحساسات (Live Oscilloscope)", scopeSub: "اختر الحساس لمراقبة إشارته الموجية المتذبذبة في الوقت الفعلي:", sensorSelect: "اختر الحساس المراد فحصه:", optSensor1: "حساس الأكسجين الأول (O2 Sensor Bank 1)", optSensor2: "حساس موقع عمود الكامات (Camshaft Sensor)", optSensor3: "حساس ضغط الهواء في الثلاجة (MAP Sensor)", startScopeBtn: "بدء إرسال وتتبع الإشارة الموجية الحية",
+                scopeTitle: "الرسم البياني الحي للحساسات", scopeSub: "اختر الحساس لمراقبة إشارته الموجية المتذبذبة في الوقت الفعلي:", sensorSelect: "اختر الحساس المراد فحصه:", optSensor1: "حساس الأكسجين الأول (البنك 1)", optSensor2: "حساس موقع عمود الكامات", optSensor3: "حساس ضغط الهواء في الثلاجة", startScopeBtn: "بدء إرسال وتتبع الإشارة الموجية الحية",
 
                 calcTitle: "حاسبة نسب الوقود ودورة الحاقنات", calcSub: "احسب دورة عمل الحاقنات ونسبة الهواء للوقود بناءً على أداء المحرك:", rpmInputLabel: "سرعة المحرك (RPM):", pwInputLabel: "زمن حقن الوقود (ms):", calcBtn: "حساب الكفاءة ودورة الحاقنات",
 
-                pinoutTitle: "قاعدة بيانات مخططات الأطراف الكهربائية (ECU Pinout)", pinoutSub: "اختر نوع وحدة التحكم لاستعراض مخطط الأوصاف والأطراف فوريًا:", ecuTypeLabel: "اختر نوع وحدة التحكم (ECU Model):", pinNumHeader: "رقم الطرف (Pin)", pinSignalHeader: "الإشارة / الوظيفة", pinColorHeader: "لون السلك القياسي",
+                pinoutTitle: "قاعدة بيانات مخططات الأطراف الكهربائية", pinoutSub: "اختر نوع وحدة التحكم لاستعراض مخطط الأوصاف والأطراف فوريًا:", ecuTypeLabel: "اختر نوع وحدة التحكم:", pinNumHeader: "رقم الطرف", pinSignalHeader: "الإشارة / الوظيفة", pinColorHeader: "لون السلك القياسي",
 
                 checksumTitle: "حاسبة تصحيح الخرائط والـ Checksum المتقدمة", checksumSub: "إجراء تصحيح بصمة الـ Checksum وحساب نسب تعديل الهواء والوقود للخرائط:", runChecksumBtn: "🔍 بدء تدقيق وتصحيح بصمة Checksum",
 
-                actuatorTitle: "قسم اختبار المشغلات والحساسات (Actuator Tests)", actuatorSub: "اختبار وتفعيل القطع الكهربائية والمشغلات يدوياً مباشرة:", testPumpBtn: "⛽ اختبار تشغيل طلمبة الوقود", testFansBtn: "🌀 اختبار تشغيل مراوح التبريد", testInjectorsBtn: "💉 اختبار بخاخات الوقود", testThrottleBtn: "🔄 معايرة واختبار بوابة الحلق", testOkMsg: "✔️ الاختبار تم بنجاح والقطعة تعمل بكفاءة.",
+                actuatorTitle: "قسم اختبار المشغلات والحساسات", actuatorSub: "اختبار وتفعيل القطع الكهربائية والمشغلات يدوياً مباشرة:", testPumpBtn: "⛽ اختبار تشغيل طلمبة الوقود", testFansBtn: "🌀 اختبار تشغيل مراوح التبريد", testInjectorsBtn: "💉 اختبار بخاخات الوقود", testThrottleBtn: "🔄 معايرة واختبار بوابة الحلق", testOkMsg: "✔️ الاختبار تم بنجاح والقطعة تعمل بكفاءة.",
 
                 officialReportTitle: "أداة تقارير الورشة الرسمية والطباعة الاحترافية", workshopNameLabel: "اسم الورشة / المركز الفني:", workshopNameVal: "مركز التميز لفحص وبرمجة السيارات", techNameLabel: "اسم الفني المختص:", techNamePh: "اسم الفني", clientNameLabel: "اسم العميل:", clientNamePh: "اسم العميل", carDetailsLabel: "بيانات السيارة:", carDetailsPh: "مثال: Golf 7 2.0 TDI", vinNumLabel: "رقم الهيكل (VIN):", vinNumPh: "17 حرف ورقم", faultSummaryLabel: "ملخص الأعطال والملاحظات الفنية:", faultSummaryPh: "ملاحظات فحص النظام...", printOfficialBtn: "📄 طباعة واستخراج التقرير الرسمي المعتمد",
 
@@ -1974,10 +1922,10 @@
                 orderSentMsg: "✔️ Votre commande a été envoyée avec succès!",
 
                 trialTitle: "Simulateur de Signaux et Capteurs",
-                sensor1: "Capteur de Tension (Voltage Sensor):", sensor2: "Flux du Signal (Signal Flow):", sensor3: "Statut du Système (Trial Status):", runTest: "Lancer le Test de Simulation",
+                sensor1: "Capteur de Tension:", sensor2: "Flux du Signal:", sensor3: "Statut du Système:", runTest: "Lancer le Test de Simulation",
                 authTitle: "Gestion des Comptes et Abonnements",
                 loginHeader: "Connexion Utilisateur", emailLabel: "Email:", passLabel: "Mot de passe:", loginBtn: "Se Connecter",
-                plansHeader: "Plans de Diagnostic", plan1Title: "Pack Mensuel (Monthly Pro)", plan1Price: "2,500 DZD / mois ($25)", plan1Desc: "Diagnostic standard + codes en direct",
+                plansHeader: "Plans de Diagnostic", plan1Title: "Pack Mensuel", plan1Price: "2,500 DZD / mois ($25)", plan1Desc: "Diagnostic standard + codes en direct",
                 plan2Title: "Pack Annuel VIP", plan2Price: "24,000 DZD / an ($220)", plan2Desc: "Abonnement annuel complet + mises à jour illimitées", subscribeNow: "S'abonner Maintenant",
                 paymentTitle: "Porte de Paiement Sécurisée", cardHolder: "Nom du titulaire:", cardNumber: "Numéro de carte (16 chiffres):", cardExp: "Expiration (MM/YY):", cardCvv: "CVV:", payNowBtn: "Payer et Activer Immédiatement", paySuccess: "Paiement réussi! Bienvenue dans le pack pro.",
                 diagTitle: "Système de Diagnostic à Cœur Battant",
@@ -1988,7 +1936,7 @@
                 liveDataHeader: "📡 Flux de Données Moteur en Direct:", rpmLabel: "Régime Moteur (RPM):", tempLabel: "Température LDR:", speedLabel: "Vitesse Véhicule:",
                 status: "Statut", code: "Code Défaut", desc: "Description et Traduction", severity: "Sévérité", source: "Source", power: "Puissance du Signal",
                 valStatusActive: "Actif et Prêt", valSourceECM: "Unité ECM Principale", valPowerOptimal: "99.8% (Optimal)",
-                sevHigh: "Élevé (High)", sevMedium: "Moyen (Medium)", sevCritical: "Critique (Critique)", sevLow: "Faible (Faible)",
+                sevHigh: "Élevé", sevMedium: "Moyen", sevCritical: "Critique", sevLow: "Faible",
                 dtcConfirmedTitle: "🚨 [Code Défaut Confirmé à 100%]", dtcFilteredTitle: "🛡️ [Signal Parasite Filtré avec Succès]",
 
                 lightingTitle: "Gestion de l'Éclairage et Journal", lightingMode: "Mode d'éclairage:", modeNight: "Mode Nuit", modeDay: "Mode Jour", saveLogBtn: "Enregistrer la session", clearLogsBtn: "🗑️ Effacer les journaux", logsHistoryHeader: "📋 Historique des Journaux Enregistrés:",
@@ -2002,7 +1950,7 @@
                 hexTitle: "Visualiseur de Cartes Hex", hexSub: "Télécharger et simuler la lecture d'un fichier Bin:", hexSimBtn: "Simuler l'analyse Checksum", checksumVerifiedMsg: "✔️ Somme de contrôle Checksum vérifiée avec succès!",
                 historyTitle: "Historique des Défauts par VIN", historySub: "Entrez le numéro de châssis (VIN):", historyPlaceholder: "Ex: WBA3B5C04FP123456", historySearchBtn: "Consulter l'Historique", vinFoundMsg: "✔️ Enregistrements d'historique trouvés pour ce VIN.",
                 printTitle: "Guides de Réparation et Impression", printSub: "Entrez le code défaut pour imprimer le guide:", printPlaceholder: "Ex: P0300...", printBtn: "🖨️ Imprimer le Guide",
-                immoTitle: "Antidémarrage et Programmation Clés (Immo)", immoSub: "Entrez le code PIN et le VIN:", pinLabel: "Code PIN (4 Chiffres):", vinLabel: "VIN (17 Caractères):", progKeyBtn: "🔑 Programmer la Clé", immoSuccess: "Clé programmée et synchronisée avec succès!",
+                immoTitle: "Antidémarrage et Programmation Clés", immoSub: "Entrez le code PIN et le VIN:", pinLabel: "Code PIN (4 Chiffres):", vinLabel: "VIN (17 Caractères):", progKeyBtn: "🔑 Programmer la Clé", immoSuccess: "Clé programmée et synchronisée avec succès!",
                 scopeTitle: "Oscilloscope en Direct", scopeSub: "Sélectionnez le capteur à surveiller:", sensorSelect: "Capteur:", optSensor1: "Capteur O2 (Banc 1)", optSensor2: "Capteur d'Arbre à Cames", optSensor3: "Capteur MAP", startScopeBtn: "Démarrer l’Oscilloscope",
                 calcTitle: "Calculateur de Carburant et Injecteurs", calcSub: "Calculez le cycle de service des injecteurs et l'AFR:", rpmInputLabel: "RPM:", pwInputLabel: "Largeur d'impulsion (ms):", calcBtn: "Calculer",
                 pinoutTitle: "Base de Données Pinout ECU", pinoutSub: "Sélectionnez le modèle d'ECU:", ecuTypeLabel: "Modèle d'ECU:", pinNumHeader: "Pin", pinSignalHeader: "Signal / Fonction", pinColorHeader: "Couleur de Fil",
@@ -2166,7 +2114,6 @@
                     utterance.lang = chosenVoice.lang || targetLang;
                 }
 
-                // ضبط نبرة وطبقات الصوت لتتماشى مع اختيار (امرأة / رجل) حتى لو كانت أصوات النظام محدودة
                 if (gender === 'female') {
                     utterance.pitch = 1.25;
                     utterance.rate = 1.02;
@@ -2411,26 +2358,28 @@
             const resetBtn = document.getElementById('resetBtn');
             if (themeBtn) themeBtn.innerText = isLight ? t.themeNight : t.themeDay;
             if (resetBtn && t.resetBtn) resetBtn.innerText = t.resetBtn;
-const pwaInstallBtn = document.getElementById('installAppBtn') || document.getElementById('pwaInstallBtn');
-const flaskSyncBtn = document.getElementById('flaskSyncBtn');
 
-if (pwaInstallBtn) {
-  pwaInstallBtn.innerText =
-    lang === 'fr'
-      ? "🛠️ Installer l'app"
-      : lang === 'en'
-        ? '🛠️ Install App'
-        : '🛠️ تثبيت التطبيق';
-}
+            const pwaInstallBtn = document.getElementById('installAppBtn') || document.getElementById('pwaInstallBtn');
+            const flaskSyncBtn = document.getElementById('flaskSyncBtn');
 
-if (flaskSyncBtn) {
-  flaskSyncBtn.innerText =
-    lang === 'fr'
-      ? '🔄 Synchroniser Flask'
-      : lang === 'en'
-        ? '🔄 Sync Flask'
-        : '🔄 مزامنة Flask';
-}
+            if (pwaInstallBtn) {
+                pwaInstallBtn.innerText =
+                    currentLang === 'fr'
+                        ? "🛠️ Installer l'app"
+                        : currentLang === 'en'
+                            ? '🛠️ Install App'
+                            : '🛠️ تثبيت التطبيق';
+            }
+
+            if (flaskSyncBtn) {
+                flaskSyncBtn.innerText =
+                    currentLang === 'fr'
+                        ? '🔄 Synchroniser Flask'
+                        : currentLang === 'en'
+                            ? '🔄 Sync Flask'
+                            : '🔄 مزامنة Flask';
+            }
+
             if (document.getElementById('openFeedbackBtn')) {
                 document.getElementById('openFeedbackBtn').innerText = t.fbBtn;
                 document.getElementById('fbTitle').innerText = t.fbTitle;
@@ -2491,50 +2440,85 @@ if (flaskSyncBtn) {
         }
         window.setLanguage = setLanguage;
 
-        function showDashboard() {
-            activeSectionType = null;
-            if (liveDataInterval) clearInterval(liveDataInterval);
-            if (oscilloscopeInterval) clearInterval(oscilloscopeInterval);
-
-            const sectionContent = document.getElementById('sectionContent');
+        function resetSubPanelsToDefault() {
             const clientSec = document.getElementById('clientModeSection');
             const vinSec = document.getElementById('autoVinDiagnosticSection');
-            const menu = document.getElementById('dashboardMenu');
+            const sectionContent = document.getElementById('sectionContent');
+            const clientBox = document.getElementById('clientResultBox');
 
-            if (sectionContent) sectionContent.style.display = 'none';
             if (clientSec) clientSec.style.display = 'none';
             if (vinSec) vinSec.style.display = 'none';
-            if (menu) menu.style.display = 'grid';
-
-            const uiTitle = document.getElementById('uiTitle');
-            if (uiTitle) uiTitle.innerText = translations[currentLang].title;
-            lastData = null;
+            if (sectionContent) {
+                sectionContent.style.display = 'none';
+                sectionContent.innerHTML = '';
+            }
+            if (clientBox) {
+                clientBox.style.display = 'none';
+                clientBox.innerHTML = '';
+            }
         }
-        window.showDashboard = showDashboard;
 
-        function openAutoVinSection() {
+        function showDashboard() {
             activeSectionType = null;
-            const menu = document.getElementById("dashboardMenu");
-            const sectionContent = document.getElementById("sectionContent");
-            const clientSec = document.getElementById("clientModeSection");
-            const section = document.getElementById("autoVinDiagnosticSection");
+            if (liveDataInterval) {
+                clearInterval(liveDataInterval);
+                liveDataInterval = null;
+            }
+            if (oscilloscopeInterval) {
+                clearInterval(oscilloscopeInterval);
+                oscilloscopeInterval = null;
+            }
 
-            if (menu) menu.style.display = "none";
-            if (sectionContent) sectionContent.style.display = "none";
-            if (clientSec) clientSec.style.display = "none";
-            if (section) {
-                section.style.display = "block";
-                section.scrollIntoView({ behavior: "smooth", block: "start" });
-            }
-            if (typeof applyAutoVinTranslations === "function") {
-                applyAutoVinTranslations();
-            }
-        }
+           resetSubPanelsToDefault();
+
+    const autoVinSec = document.getElementById('autoVinDiagnosticSection');
+    if (autoVinSec) {
+        autoVinSec.style.display = 'none';
+    }
+
+    const clientModeSec = document.getElementById('clientModeSection');
+    if (clientModeSec) {
+        clientModeSec.style.display = 'none';
+    }
+
+    const menu = document.getElementById('dashboardMenu');
+    if (menu) {
+        menu.style.display = 'grid';
+        menu.scrollTop = 0;
+    }
+
+   const mainContainer = document.getElementById('mainContainer');
+    if (mainContainer) {
+        mainContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    const uiTitle = document.getElementById('uiTitle');
+    if (uiTitle) uiTitle.innerText = translations[currentLang].title;
+    lastData = null;
+}
+
+window.showDashboard = showDashboard;
+
+function openAutoVinSection() {
+    activeSectionType = null;
+    const menu = document.getElementById("dashboardMenu");
+    const section = document.getElementById("autoVinDiagnosticSection");
+
+    resetSubPanelsToDefault();
+    if (menu) menu.style.display = "none";
+    if (section) {
+        section.style.display = "block";
+        section.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    if (typeof applyAutoVinTranslations === "function") {
+        applyAutoVinTranslations();
+    }
+}
+            ب
+        
         window.openAutoVinSection = openAutoVinSection;
 
         function closeAutoVinSection() {
-            const section = document.getElementById("autoVinDiagnosticSection");
-            if (section) section.style.display = "none";
             showDashboard();
         }
         window.closeAutoVinSection = closeAutoVinSection;
@@ -2542,13 +2526,10 @@ if (flaskSyncBtn) {
         function openClientModeSection() {
             activeSectionType = null;
             const menu = document.getElementById('dashboardMenu');
-            const contentDiv = document.getElementById('sectionContent');
-            const vinSec = document.getElementById('autoVinDiagnosticSection');
             const sec = document.getElementById('clientModeSection');
 
+            resetSubPanelsToDefault();
             if (menu) menu.style.display = 'none';
-            if (contentDiv) contentDiv.style.display = 'none';
-            if (vinSec) vinSec.style.display = 'none';
             if (sec) {
                 sec.style.display = 'block';
                 sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2558,32 +2539,31 @@ if (flaskSyncBtn) {
         window.openClientModeSection = openClientModeSection;
 
         function closeClientModeSection() {
-            const sec = document.getElementById('clientModeSection');
-            if (sec) sec.style.display = 'none';
-            const box = document.getElementById('clientResultBox');
-            if (box) box.style.display = 'none';
             showDashboard();
         }
         window.closeClientModeSection = closeClientModeSection;
 
         function openSection(type) {
             activeSectionType = type;
-            if (type !== 'diagnosis' && liveDataInterval) clearInterval(liveDataInterval);
-            if (type !== 'scope' && oscilloscopeInterval) clearInterval(oscilloscopeInterval);
+            if (type !== 'diagnosis' && liveDataInterval) {
+                clearInterval(liveDataInterval);
+                liveDataInterval = null;
+            }
+            if (type !== 'scope' && oscilloscopeInterval) {
+                clearInterval(oscilloscopeInterval);
+                oscilloscopeInterval = null;
+            }
 
             const menu = document.getElementById('dashboardMenu');
-            const clientSec = document.getElementById('clientModeSection');
-            const vinSec = document.getElementById('autoVinDiagnosticSection');
             const contentDiv = document.getElementById('sectionContent');
 
+            resetSubPanelsToDefault();
             if (menu) menu.style.display = 'none';
-            if (clientSec) clientSec.style.display = 'none';
-            if (vinSec) vinSec.style.display = 'none';
             if (!contentDiv) return;
 
             contentDiv.style.display = 'block';
             const t = translations[currentLang] || translations['ar'];
-            let html = `<button class="back-menu-btn" onclick="showDashboard()">${t.backBtn}</button>`;
+            let html = `<button type="button" class="back-menu-btn" onclick="showDashboard()">${t.backBtn}</button>`;
 
             if (type === 'ai_predictor') {
                 html += `
@@ -3084,6 +3064,7 @@ if (flaskSyncBtn) {
             }
 
             contentDiv.innerHTML = html;
+            contentDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
             if (type === 'voice_diag') {
                 updateVoiceGenderButtonsUI();
             }
@@ -3813,6 +3794,14 @@ if (flaskSyncBtn) {
     <script>
         (function repairAllIconsAndNavigation() {
             document.addEventListener('click', function (e) {
+                const backBtn = e.target.closest('.back-menu-btn, #closeAutoVinBtn, #closeClientModeBtn, #resetBtn');
+                if (backBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    window.showDashboard();
+                    return;
+                }
+
                 const langBtn = e.target.closest('.lang-btn, [onclick*="setLanguage"], [data-lang]');
                 if (langBtn) {
                     [60, 220].forEach((delay) => {
@@ -3830,6 +3819,7 @@ if (flaskSyncBtn) {
                 const clientCard = e.target.closest('.app-card[onclick*="openClientModeSection"], #lbl-client_mode');
                 if (clientCard && !e.target.closest('#clientModeSection')) {
                     e.preventDefault();
+                    e.stopPropagation();
                     window.openClientModeSection();
                     return;
                 }
@@ -3837,6 +3827,7 @@ if (flaskSyncBtn) {
                 const vinCard = e.target.closest('#cardAutoVin, #lbl_auto_vin');
                 if (vinCard && !e.target.closest('#autoVinDiagnosticSection')) {
                     e.preventDefault();
+                    e.stopPropagation();
                     window.openAutoVinSection();
                     return;
                 }
@@ -3847,10 +3838,11 @@ if (flaskSyncBtn) {
                     const match = attr.match(/openSection\(['"]([^'"]+)['"]\)/);
                     if (match && match[1]) {
                         e.preventDefault();
+                        e.stopPropagation();
                         window.openSection(match[1]);
                     }
                 }
-            });
+            }, true);
 
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => {
@@ -3862,140 +3854,137 @@ if (flaskSyncBtn) {
             }
         })();
     </script>
+
     <script>
-(function enableWebOfflineFirstMode() {
-  const LOCAL_API_BASE = "http://127.0.0.1:5000/api";
-  const isLocalHost =
-    location.hostname === "127.0.0.1" || location.hostname === "localhost";
+        (function enableWebOfflineFirstMode() {
+            const LOCAL_API_BASE = "http://127.0.0.1:5000/api";
+            const isLocalHost =
+                location.hostname === "127.0.0.1" || location.hostname === "localhost";
 
-  async function isLocalFlaskReachable(timeoutMs = 1200) {
-    if (!isLocalHost && typeof window.FORCE_LOCAL_FLASK !== "true") {
-      return false;
-    }
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const res = await fetch(`${LOCAL_API_BASE}/health`, {
-        signal: controller.signal,
-        cache: "no-store"
-      });
-      return !!(res && res.ok);
-    } catch (_) {
-      return false;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
+            async function isLocalFlaskReachable(timeoutMs = 1200) {
+                if (!isLocalHost && typeof window.FORCE_LOCAL_FLASK !== "true") {
+                    return false;
+                }
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), timeoutMs);
+                try {
+                    const res = await fetch(`${LOCAL_API_BASE}/health`, {
+                        signal: controller.signal,
+                        cache: "no-store"
+                    });
+                    return !!(res && res.ok);
+                } catch (_) {
+                    return false;
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
 
-  // استبدال آمن لدالة الطلب المحمي لتجنب prompt أو تعطل الشبكة عند غياب السيرفر
-  window.secureApiFetch = async function (url, options = {}) {
-    const method = (options.method || "GET").toUpperCase();
-    const isWriteOrDelete =
-      method === "POST" || method === "PUT" || method === "DELETE";
+            window.secureApiFetch = async function (url, options = {}) {
+                const method = (options.method || "GET").toUpperCase();
+                const isWriteOrDelete =
+                    method === "POST" || method === "PUT" || method === "DELETE";
 
-    const headers = { ...(options.headers || {}) };
-    if (isWriteOrDelete) {
-      const token = (sessionStorage.getItem("smart_ecu_tech_token") || "").trim();
-      if (token) {
-        headers["X-Tech-Token"] = token;
-      }
-    }
+                const headers = { ...(options.headers || {}) };
+                if (isWriteOrDelete) {
+                    const token = (sessionStorage.getItem("smart_ecu_tech_token") || "").trim();
+                    if (token) {
+                        headers["X-Tech-Token"] = token;
+                    }
+                }
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1800);
-    try {
-      return await fetch(url, {
-        ...options,
-        headers,
-        signal: controller.signal
-      });
-    } finally {
-      clearTimeout(timer);
-    }
-  };
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 1800);
+                try {
+                    return await fetch(url, {
+                        ...options,
+                        headers,
+                        signal: controller.signal
+                    });
+                } finally {
+                    clearTimeout(timer);
+                }
+            };
 
-  // مزامنة سلسة تعتمد على التخزين المحلي عند غياب السيرفر المحلي
-  window.syncWithFlaskServer = async function () {
-    const btn = document.getElementById("flaskSyncBtn");
-    const originalText = btn ? btn.innerText : "";
-    if (btn) {
-      btn.disabled = true;
-      btn.innerText = "⏳ ...";
-    }
+            window.syncWithFlaskServer = async function () {
+                const btn = document.getElementById("flaskSyncBtn");
+                const originalText = btn ? btn.innerText : "";
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerText = "⏳ ...";
+                }
 
-    try {
-      const reachable = await isLocalFlaskReachable();
-      if (typeof renderDictionaryList === "function") renderDictionaryList();
-      if (typeof renderSessionLogsList === "function") renderSessionLogsList();
+                try {
+                    const reachable = await isLocalFlaskReachable();
+                    if (typeof renderDictionaryList === "function") renderDictionaryList();
+                    if (typeof renderSessionLogsList === "function") renderSessionLogsList();
 
-      if (!reachable) {
-        const msg =
-          typeof currentLang !== "undefined" && currentLang === "fr"
-            ? "ℹ️ Mode Web actif : données enregistrées localement (serveur 127.0.0.1:5000 absent)."
-            : typeof currentLang !== "undefined" && currentLang === "en"
-              ? "ℹ️ Web Mode active: data saved locally (127.0.0.1:5000 server not running)."
-              : "ℹ️ وضع الويب نشط: تم الاعتماد على الحفظ المحلي لعدم توفر سيرفر 127.0.0.1:5000.";
-        console.info(msg);
-        return;
-      }
+                    if (!reachable) {
+                        const msg =
+                            typeof currentLang !== "undefined" && currentLang === "fr"
+                                ? "ℹ️ Mode Web actif : données enregistrées localement (serveur 127.0.0.1:5000 absent)."
+                                : typeof currentLang !== "undefined" && currentLang === "en"
+                                    ? "ℹ️ Web Mode active: data saved locally (127.0.0.1:5000 server not running)."
+                                    : "ℹ️ وضع الويب نشط: تم الاعتماد على الحفظ المحلي لعدم توفر سيرفر 127.0.0.1:5000.";
+                        console.info(msg);
+                        return;
+                    }
 
-      // في حال توفر السيرفر المحلي فعلاً، يتم إرسال البيانات المحلية بهدوء
-      const customDb =
-        typeof getCustomDictionary === "function" ? getCustomDictionary() : {};
-      const localLogs =
-        typeof getSessionLogs === "function" ? getSessionLogs() : [];
+                    const customDb =
+                        typeof getCustomDictionary === "function" ? getCustomDictionary() : {};
+                    const localLogs =
+                        typeof getSessionLogs === "function" ? getSessionLogs() : [];
 
-      await window.secureApiFetch(`${LOCAL_API_BASE}/sync-all`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          codes: Object.keys(customDb).map((code) => ({
-            code,
-            desc_ar: customDb[code].ar || "",
-            desc_fr: customDb[code].fr || customDb[code].ar || "",
-            desc_en: customDb[code].en || customDb[code].ar || ""
-          })),
-          logs: localLogs.map((item) => ({
-            code: item.code || "SYSTEM",
-            description: item.description || "",
-            action_type: item.action || "sync",
-            log_time: item.time || new Date().toLocaleString()
-          }))
-        })
-      });
-    } catch (err) {
-      console.warn("Web mode fallback active:", err);
-    } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.innerText = originalText || "🔄 مزامنة";
-      }
-    }
-  };
+                    await window.secureApiFetch(`${LOCAL_API_BASE}/sync-all`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            codes: Object.keys(customDb).map((code) => ({
+                                code,
+                                desc_ar: customDb[code].ar || "",
+                                desc_fr: customDb[code].fr || customDb[code].ar || "",
+                                desc_en: customDb[code].en || customDb[code].ar || ""
+                            })),
+                            logs: localLogs.map((item) => ({
+                                code: item.code || "SYSTEM",
+                                description: item.description || "",
+                                action_type: item.action || "sync",
+                                log_time: item.time || new Date().toLocaleString()
+                            }))
+                        })
+                    });
+                } catch (err) {
+                    console.warn("Web mode fallback active:", err);
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerText = originalText || "🔄 مزامنة";
+                    }
+                }
+            };
 
-  // الإرسال التلقائي للكود لا يعطل الإضافة المحلية إذا لم يكن السيرفر متاحاً
-  window.autoPushCodeToFlask = async function (codeObj) {
-    if (!codeObj || !codeObj.code) return false;
-    const reachable = await isLocalFlaskReachable(900);
-    if (!reachable) return false;
+            window.autoPushCodeToFlask = async function (codeObj) {
+                if (!codeObj || !codeObj.code) return false;
+                const reachable = await isLocalFlaskReachable(900);
+                if (!reachable) return false;
 
-    try {
-      const res = await window.secureApiFetch(`${LOCAL_API_BASE}/codes`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          code: codeObj.code,
-          desc_ar: codeObj.desc_ar || codeObj.ar || `كود عطل ${codeObj.code}`,
-          desc_fr: codeObj.desc_fr || codeObj.fr || codeObj.desc_ar || "",
-          desc_en: codeObj.desc_en || codeObj.en || codeObj.desc_ar || ""
-        })
-      });
-      return !!(res && res.ok);
-    } catch (_) {
-      return false;
-    }
-  };
-})();
-</script>
+                try {
+                    const res = await window.secureApiFetch(`${LOCAL_API_BASE}/codes`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            code: codeObj.code,
+                            desc_ar: codeObj.desc_ar || codeObj.ar || `كود عطل ${codeObj.code}`,
+                            desc_fr: codeObj.desc_fr || codeObj.fr || codeObj.desc_ar || "",
+                            desc_en: codeObj.desc_en || codeObj.en || codeObj.desc_ar || ""
+                        })
+                    });
+                    return !!(res && res.ok);
+                } catch (_) {
+                    return false;
+                }
+            };
+        })();
+    </script>
 </body>
 </html>
