@@ -425,6 +425,10 @@
                 <div class="icon">🚗</div>
                 <div class="title" id="lbl-diagnosis">فحص الأعطال (القلب النابض)</div>
             </div>
+         <div class="app-card card-diag" onclick="openSection('diagnosis'); if (typeof window.runTimingChainCheck === 'function') { setTimeout(window.runTimingChainCheck, 80); }">
+    <div class="icon">⛓️</div>
+    <div class="title" id="lbl-timing-chain">فحص سلسلة المحرك الداخلية</div>
+</div>   
             <div class="app-card card-lighting" onclick="openSection('lighting')">
                 <div class="icon">💡</div>
                 <div class="title" id="lbl-lighting">الإضاءة والسجل اليومي</div>
@@ -633,25 +637,33 @@
         let memoryFallbackCodes = {};
         let memoryFallbackLogs  = [];
 
-        function safeGetStorage(key, defaultVal) {
-            try {
-                const raw = localStorage.getItem(key);
-                if (raw) return JSON.parse(raw);
-            } catch (e) {
-                console.warn("Storage fallback active for", key);
-            }
-            return defaultVal;
+        async function safeGetStorage(key, defaultVal) {
+    try {
+        if (typeof window.loadPlatformData === "function") {
+            return await window.loadPlatformData(key, defaultVal);
         }
+        const raw = localStorage.getItem(key);
+        if (raw) return JSON.parse(raw);
+    } catch (e) {
+        console.warn("Storage fallback active for", key);
+    }
+    return defaultVal;
+}
 
-        function safeSetStorage(key, value) {
-            try {
-                localStorage.setItem(key, JSON.stringify(value));
-                return true;
-            } catch (e) {
-                console.warn("Could not write to localStorage:", e);
-                return false;
-            }
+       async function safeSetStorage(key, value) {
+    try {
+        if (typeof window.savePlatformData === "function") {
+            await window.savePlatformData(key, value);
+            return true;
         }
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+    } catch (e) {
+        console.warn("Could not write to storage:", e);
+        return false;
+    }
+}
+        
 
         function getVoiceGender() {
             try {
@@ -743,14 +755,14 @@
                 .replace(/'/g, "&#39;");
         }
 
-        function getCustomDictionary() {
-            const stored = safeGetStorage(STORAGE_KEY_CODES, null);
-            if (stored && typeof stored === 'object') {
-                memoryFallbackCodes = stored;
-                return stored;
-            }
-            return memoryFallbackCodes;
-        }
+        async function getCustomDictionary() {
+    const stored = await window.loadPlatformData(STORAGE_KEY_CODES, null);
+    if (stored && typeof stored === 'object') {
+        memoryFallbackCodes = stored;
+        return stored;
+    }
+    return memoryFallbackCodes;
+}
 
         function saveCustomCode(code, descAr, descFr, descEn) {
             code = code.toUpperCase().trim();
@@ -1197,7 +1209,7 @@
                 return baseDescriptions[targetLang][code];
             }
 
-            const customDb = (typeof getCustomDictionary === "function") ? getCustomDictionary() : {};
+           const customDb = (typeof memoryFallbackCodes === "object" && memoryFallbackCodes !== null) ? memoryFallbackCodes : null;
             if (customDb[code]) {
                 const entry = customDb[code];
                 const candidate = entry[targetLang];
@@ -1456,19 +1468,18 @@
                 return t.sysP;
             }
 
-            function autoSaveDtcToCustomDb(code, descriptionsByLang) {
-                try {
-                    if (typeof getCustomDictionary === "function") {
-                        const db = getCustomDictionary();
-                        if (db && typeof db === "object") {
-                            db[code] = Object.assign({}, db[code] || {}, descriptionsByLang);
-                            if (typeof localStorage !== "undefined") {
-                                localStorage.setItem("customDtcDictionary", JSON.stringify(db));
-                            }
-                        }
-                    }
-                } catch (_) {}
+            async function autoSaveDtcToCustomDb(code, descriptionsByLang) {
+    try {
+        if (typeof getCustomDictionary === "function") {
+            const db = await getCustomDictionary();
+            if (db && typeof db === "object") {
+                db[code] = Object.assign({}, db[code] || {}, descriptionsByLang);
+                memoryFallbackCodes = db;
+                await window.savePlatformData("customDtcDictionary", db);
             }
+        }
+    } catch (_) {}
+}
 
             function resolveDiagnosticDescription(code, mfgKey, lang) {
                 const cleanCode = String(code || "").toUpperCase().trim();
@@ -2514,8 +2525,6 @@ function openAutoVinSection() {
         applyAutoVinTranslations();
     }
 }
-            ب
-        
         window.openAutoVinSection = openAutoVinSection;
 
         function closeAutoVinSection() {
@@ -2681,6 +2690,7 @@ function openAutoVinSection() {
 
                         <button class="action-btn" onclick="runDiagnosis()">${t.searchBtn}</button>
                         <button class="action-btn" style="background:#4361ee; margin-top:8px;" onclick="runQuickScan()">${t.quickScanBtn}</button>
+<button id="timingChainCheckBtn" type="button" class="action-btn" style="background:#d97706; color:#fff; margin-top:8px; width:100%; display:block; box-sizing:border-box;" onclick="runTimingChainCheck()">⛓️ فحص سلسلة المحرك الداخلية (Timing Chain)</button>
                         <button class="action-btn export-btn" onclick="exportDiagnosticReport()">${t.exportReportBtn}</button>
                         <button class="action-btn cloud-sync-btn" onclick="cloudSyncAdvancedData()">${t.saveRecordBtn}</button>
                         <div id="quickScanResults" style="margin-top: 12px;"></div>
@@ -3220,7 +3230,7 @@ function openAutoVinSection() {
             playBeepSound();
         }
 
-        function renderDictionaryList() {
+       async function renderDictionaryList() {
             const listDiv = document.getElementById('dictionaryList');
             if (!listDiv) return;
 
@@ -3293,7 +3303,8 @@ function openAutoVinSection() {
                 `;
             };
 
-            let customDb = (typeof getCustomDictionary === "function") ? getCustomDictionary() : {};
+           let customDb = (typeof getCustomDictionary === "function") ? await getCustomDictionary() : (memoryFallbackCodes || {});
+if (!customDb || typeof customDb !== "object") customDb = {};
             let customKeys = Object.keys(customDb).reverse();
 
             customKeys.forEach(code => {
@@ -3424,7 +3435,10 @@ function openAutoVinSection() {
             speakResponse(speechMsg);
             playBeepSound();
         }
-
+</script>
+<script src="js/database.js"></script>
+        <script src="js/diagnostics.js"></script>
+<script>
         function runQuickScan() {
             const t = translations[currentLang];
             const scanBox = document.getElementById('quickScanResults');
@@ -3446,7 +3460,8 @@ function openAutoVinSection() {
             html += `</div>`;
             scanBox.innerHTML = html;
             speakResponse(currentLang === 'ar' ? "تم إجراء الفحص الشامل بنجاح" : (currentLang === 'fr' ? "Scan rapide effectué avec succès" : "Quick scan completed successfully"));
-            playBeepSound();
+           
+                playBeepSound();
         }
 
         function renderResults(data) {
@@ -3489,6 +3504,7 @@ function openAutoVinSection() {
                     <tr><th style="text-align: ${safeTextAlign};">${escapeHtml(t.severity)}</th><td>${safeSeverityText}</td></tr>
                     <tr><th style="text-align: ${safeTextAlign};">${escapeHtml(t.source)}</th><td>${safeBadgeTag}</td></tr>
                     <tr><th style="text-align: ${safeTextAlign};">${escapeHtml(t.power)}</th><td>${escapeHtml(t.valPowerOptimal)}</td></tr>
+                    <tr><th style="${safeTextAlign}">\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u0633\u062c\u0644</th><td><button id="deleteCurrentDtcBtn" type="button" data-dtc-code="${safeCode}" onclick="handleDeleteResultCode(this.dataset.dtcCode, this)" style="padding: 8px 14px; border-radius: 6px; border: none; background: #dc2626; color: #ffffff; cursor: pointer; font-weight: bold;">\u062d\u0630\u0641 \u0627\u0644\u0643\u0648\u062f \u0645\u0646 \u0627\u0644\u0642\u0627\u0639\u062f\u0629</button></td></tr>
                 </table>
             `;
 
@@ -3603,8 +3619,15 @@ function openAutoVinSection() {
                     throw new Error("فشل الاتصال بسيرفر Flask");
                 }
 
-                const customDb = typeof getCustomDictionary === "function" ? getCustomDictionary() : {};
-                const localLogs = typeof getSessionLogs === "function" ? getSessionLogs() : [];
+                const rawCustomDb = (typeof getCustomDictionary === "function") ? await getCustomDictionary() : (memoryFallbackCodes || {});
+const customDb = (rawCustomDb && typeof rawCustomDb === "object") ? rawCustomDb : {};
+
+const rawLogs = (typeof getSessionLogs === "function")
+    ? await getSessionLogs()
+    : (typeof window.loadPlatformData === "function"
+        ? await window.loadPlatformData(STORAGE_KEY_LOGS, memoryFallbackLogs || [])
+        : (memoryFallbackLogs || []));
+const localLogs = Array.isArray(rawLogs) ? rawLogs : [];
 
                 const codesPayload = Object.keys(customDb).map(code => ({
                     code: code,
@@ -3637,7 +3660,8 @@ function openAutoVinSection() {
                 const codesRes = await fetch(`${FLASK_API_URL}/codes`);
                 if (codesRes.ok) {
                     const serverCodes = await codesRes.json();
-                    const mergedDb = typeof getCustomDictionary === "function" ? { ...getCustomDictionary() } : {};
+                 const loadedDb = (typeof getCustomDictionary === "function") ? await getCustomDictionary() : (memoryFallbackCodes || {});
+const mergedDb = (loadedDb && typeof loadedDb === "object") ? Object.assign({}, loadedDb) : {};  
                     if (Array.isArray(serverCodes)) {
                         serverCodes.forEach(row => {
                             if (row && row.code) {
@@ -3650,8 +3674,8 @@ function openAutoVinSection() {
                             }
                         });
                     }
-
                     memoryFallbackCodes = mergedDb;
+await window.savePlatformData(STORAGE_KEY_CODES, mergedDb);
                     safeSetStorage(STORAGE_KEY_CODES, mergedDb);
                 }
 
@@ -3758,37 +3782,40 @@ function openAutoVinSection() {
         };
 
         const allCodesRef = ref(db, 'ecu_codes/');
-        onValue(allCodesRef, (snapshot) => {
-            const data = snapshot.val();
-            if (data) {
-                let localDb = JSON.parse(localStorage.getItem('ecu_custom_learned_codes_v2') || '{}');
-                let updated = false;
+      onValue(allCodesRef, async (snapshot) => {
+    const data = snapshot.val();
+    if (data) {
+        let localDb = await window.loadPlatformData('ecu_custom_learned_codes_v2', {});
+        if (!localDb || typeof localDb !== 'object') {
+            localDb = {};
+        }
+        let updated = false;
 
-                for (let key in data) {
-                    if (key.startsWith('feedback_')) continue;
-                    let item = data[key];
-                    let desc = typeof item === 'object' ? (item.ar || item.description || key) : item;
+        for (let key in data) {
+            if (key.startsWith('feedback_')) continue;
+            let item = data[key];
+            let desc = typeof item === 'object' ? (item.ar || item.description || '') : item;
 
-                    if (!localDb[key]) {
-                        localDb[key] = {
-                            ar: desc,
-                            fr: desc,
-                            en: desc,
-                            timestamp: item.timestamp || new Date().toLocaleString()
-                        };
-                        updated = true;
-                    }
-                }
-
-                if (updated) {
-                    localStorage.setItem('ecu_custom_learned_codes_v2', JSON.stringify(localDb));
-                }
+            if (!localDb[key]) {
+                localDb[key] = {
+                    ar: desc,
+                    fr: desc,
+                    en: desc,
+                    timestamp: item.timestamp || new Date().toLocaleString()
+                };
+                updated = true;
             }
+        }
 
-            if (typeof renderDictionaryList === "function") {
-                renderDictionaryList();
-            }
-        });
+        if (updated) {
+            await window.savePlatformData('ecu_custom_learned_codes_v2', localDb);
+        }
+    }
+
+    if (typeof renderDictionaryList === "function") {
+        renderDictionaryList();
+    }
+});
     </script>
 
     <script>
@@ -3860,7 +3887,9 @@ function openAutoVinSection() {
             const LOCAL_API_BASE = "http://127.0.0.1:5000/api";
             const isLocalHost =
                 location.hostname === "127.0.0.1" || location.hostname === "localhost";
-
+if (isLocalHost && !sessionStorage.getItem("smart_ecu_tech_token")) {
+    sessionStorage.setItem("smart_ecu_tech_token", "SMART_ECU_2026_TOKEN");
+}
             async function isLocalFlaskReachable(timeoutMs = 1200) {
                 if (!isLocalHost && typeof window.FORCE_LOCAL_FLASK !== "true") {
                     return false;
@@ -3878,6 +3907,12 @@ function openAutoVinSection() {
                 } finally {
                     clearTimeout(timer);
                 }
+                (function initLocalDevToken() {
+    const isLocalHost = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+    if (isLocalHost && !sessionStorage.getItem("smart_ecu_tech_token")) {
+        sessionStorage.setItem("smart_ecu_tech_token", "SMART_ECU_2026_TOKEN");
+    }
+})();
             }
 
             window.secureApiFetch = async function (url, options = {}) {
@@ -3930,10 +3965,16 @@ function openAutoVinSection() {
                         return;
                     }
 
-                    const customDb =
-                        typeof getCustomDictionary === "function" ? getCustomDictionary() : {};
-                    const localLogs =
-                        typeof getSessionLogs === "function" ? getSessionLogs() : [];
+                    const rawCustomDb = (typeof getCustomDictionary === "function") ? await getCustomDictionary() : (memoryFallbackCodes || {});
+const customDb = (rawCustomDb && typeof rawCustomDb === "object") ? rawCustomDb : {};
+                 
+
+const rawLogs = (typeof getSessionLogs === "function")
+    ? await getSessionLogs()
+    : (typeof window.loadPlatformData === "function"
+        ? await window.loadPlatformData(STORAGE_KEY_LOGS, memoryFallbackLogs || [])
+        : (memoryFallbackLogs || []));
+const localLogs = Array.isArray(rawLogs) ? rawLogs : [];
 
                     await window.secureApiFetch(`${LOCAL_API_BASE}/sync-all`, {
                         method: "POST",
@@ -3986,5 +4027,77 @@ function openAutoVinSection() {
             };
         })();
     </script>
+    <script src="js/crypto.js"></script>
+    <script>
+(function setupEncryptedStorageBridge() {
+  const TARGET_KEYS = [
+    "customDtcDictionary",
+    "ecu_custom_learned_codes_v2",
+    "ecu_daily_session_logs_v2"
+  ];
+  const rawSetItem = Storage.prototype.setItem;
+  const rawGetItem = Storage.prototype.getItem;
+
+  window.setEncryptedItem = async function (key, value) {
+    const strVal = typeof value === "string" ? value : JSON.stringify(value);
+    if (!window.PlatformCrypto || !TARGET_KEYS.includes(key)) {
+      return rawSetItem.call(localStorage, key, strVal);
+    }
+    const enc = strVal.startsWith("ENC_V1:")
+      ? strVal
+      : await window.PlatformCrypto.encryptAsync(strVal);
+    return rawSetItem.call(localStorage, key, enc);
+  };
+
+  window.getEncryptedItem = async function (key) {
+    const current = rawGetItem.call(localStorage, key);
+    if (!current) return null;
+    if (current.startsWith("ENC_V1:") && window.PlatformCrypto) {
+      return await window.PlatformCrypto.decryptAsync(current);
+    }
+    return current;
+  };
+
+  window.migratePlaintextKeysToEncrypted = async function () {
+    for (const key of TARGET_KEYS) {
+      const val = rawGetItem.call(localStorage, key);
+      if (val && !val.startsWith("ENC_V1:") && window.PlatformCrypto) {
+        const enc = await window.PlatformCrypto.encryptAsync(val);
+        rawSetItem.call(localStorage, key, enc);
+      }
+    }
+  };
+})();
+</script>
+<script>
+window.loadPlatformData = async function (key, fallback = null) {
+  try {
+    const raw = window.getEncryptedItem
+      ? await window.getEncryptedItem(key)
+      : localStorage.getItem(key);
+    if (raw === null || raw === undefined || raw === "") return fallback;
+    try {
+      return JSON.parse(raw);
+    } catch (_) {
+      return raw;
+    }
+  } catch (err) {
+    console.error("loadPlatformData error for", key, err);
+    return fallback;
+  }
+};
+
+window.savePlatformData = async function (key, value) {
+  try {
+    const payload = typeof value === "string" ? value : JSON.stringify(value);
+    if (window.setEncryptedItem) {
+      return await window.setEncryptedItem(key, payload);
+    }
+    localStorage.setItem(key, payload);
+  } catch (err) {
+    console.error("savePlatformData error for", key, err);
+  }
+};
+</script>
 </body>
 </html>
