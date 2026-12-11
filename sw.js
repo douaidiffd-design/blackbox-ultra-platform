@@ -7,7 +7,7 @@ const CORE_ASSETS = [
   "./",
   "./index.html",
  
-  "./css/style.css",
+ 
   "./js/crypto.js",
   "./js/database.js",
   "./js/app.js",
