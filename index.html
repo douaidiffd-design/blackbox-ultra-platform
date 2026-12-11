@@ -3853,6 +3853,32 @@ await window.savePlatformData(STORAGE_KEY_CODES, mergedDb);
             }
         }
     </script>
+<script>
+window.openTimingChainOnly = function () {
+  const generalPanel = document.getElementById("generalDiagPanel");
+  const chainPanel = document.getElementById("timingChainPanel");
+  if (generalPanel) generalPanel.style.setProperty("display", "none", "important");
+  if (chainPanel) chainPanel.style.setProperty("display", "block", "important");
+};
+window.openTimingChainMode = window.openTimingChainOnly;
+window.analyzeTimingChain = function () {
+  const angleEl = document.getElementById("chainAngle");
+  const noiseEl = document.getElementById("chainNoise");
+  const resultBox = document.getElementById("timingChainResult");
+  if (!resultBox) return;
+  const angle = angleEl ? parseFloat(angleEl.value) || 0 : 0;
+  const noise = noiseEl ? noiseEl.value : "no";
+  if (angle >= 5 || noise === "severe") {
+    resultBox.style.color = "#ef4444";
+    resultBox.innerHTML = "تحذير حرج: تمدد خطير في سلسلة المحرك أو خطر قفز التوقيت. يُنصح بالفحص الميكانيكي الفوري.";
+  } else if (angle >= 2.5 || noise === "mild") {
+    resultBox.style.color = "#f59e0b";
+    resultBox.innerHTML = "تنبيه: بداية ارتخاء في السلسلة أو الشداد (Tensioner). يُنصح بالمراقبة وضبط التوقيت.";
+  } else {
+    resultBox.style.color = "#22c55e";
+    resultBox.innerHTML = "السلسلة سليمة: تزامن الكرنك والكامات ضمن النطاق الطبيعي.";
+  }
+};
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
