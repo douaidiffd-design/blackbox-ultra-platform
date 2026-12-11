@@ -3486,7 +3486,6 @@ function showGeneralDiag() {
 }
 
 function analyzeTimingChain() {
-    function analyzeTimingChain() {
   const angle = parseFloat(document.getElementById("chainAngle")?.value) || 0;
   const noise = document.getElementById("chainNoise")?.value || "no";
   const resultBox = document.getElementById("timingChainResult");
@@ -3494,12 +3493,22 @@ function analyzeTimingChain() {
 
   if (angle >= 5 || noise === "severe") {
     resultBox.style.color = "#ef4444";
-    resultBox.innerHTML = "⚠️ تحذير حرج: تمدد خطير في سلسلة المحرك أو خطر قفز التوقيت. يُنصح بالفحص الميكانيكي الفوري.";
+    resultBox.innerHTML = "تحذير حرج: تمدد خطير في سلسلة المحرك أو خطر قفز التوقيت. يُنصح بالفحص الميكانيكي الفوري.";
   } else if (angle >= 2.5 || noise === "mild") {
     resultBox.style.color = "#f59e0b";
-    resultBox.innerHTML = "⚡ تنبيه: بداية ارتخاء في السلسلة أو الشداد (Tensioner). يُنصح بالمراقبة وضبط التوقيت.";
+    resultBox.innerHTML = "تنبيه: بداية ارتخاء في السلسلة أو الشداد (Tensioner). يُنصح بالمراقبة وضبط التوقيت.";
   } else {
     resultBox.style.color = "#22c55e";
+    resultBox.innerHTML = "السلسلة سليمة: تزامن الكرنك والكامات ضمن النطاق الطبيعي.";
+  }
+}
+
+function openTimingChainOnly() {
+  const generalPanel = document.getElementById("generalDiagPanel");
+  const chainPanel = document.getElementById("timingChainPanel");
+  if (generalPanel) generalPanel.style.setProperty("display", "none", "important");
+  if (chainPanel) chainPanel.style.setProperty("display", "block", "important");
+}
     resultBox.innerHTML = "✅ السلسلة سليمة: تزامن الكرنك والكامات ضمن النطاق الطبيعي.";
   }
 }
