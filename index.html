@@ -3471,7 +3471,38 @@ if (!customDb || typeof customDb !== "object") customDb = {};
 
             let html = `<div style="background:var(--bg-color); border:1px solid var(--accent-color); padding:10px; border-radius:8px; font-size:14px; text-align:${textAlign};">`;
             html += `<strong>${t.quickScanHeader}</strong><br><br>`;
+function openTimingChainMode() {
+  const generalPanel = document.getElementById("generalDiagPanel");
+  const chainPanel = document.getElementById("timingChainPanel");
+  if (generalPanel) generalPanel.style.display = "none";
+  if (chainPanel) chainPanel.style.display = "block";
+}
 
+function showGeneralDiag() {
+  const generalPanel = document.getElementById("generalDiagPanel");
+  const chainPanel = document.getElementById("timingChainPanel");
+  if (chainPanel) chainPanel.style.display = "none";
+  if (generalPanel) generalPanel.style.display = "block";
+}
+
+function analyzeTimingChain() {
+  const angle = parseFloat(document.getElementById("chainAngle").value) || 0;
+  const noise = document.getElementById("chainNoise").value;
+  const resultBox = document.getElementById("timingChainResult");
+
+  if (!resultBox) return;
+
+  if (angle >= 5 || noise === "severe") {
+    resultBox.style.color = "#ef4444";
+    resultBox.innerHTML = "⚠️ تحذير حرج: تمدد خطير في سلسلة المحرك أو خطر قفز التوقيت. يُنصح بالفحص الميكانيكي الفوري.";
+  } else if (angle >= 2.5 || noise === "mild") {
+    resultBox.style.color = "#f59e0b";
+    resultBox.innerHTML = "⚡ تنبيه: بداية ارتخاء في السلسلة أو الشداد (Tensioner). يُنصح بالمراقبة وضبط التوقيت.";
+  } else {
+    resultBox.style.color = "#22c55e";
+    resultBox.innerHTML = "✅ السلسلة سليمة: تزامن الكرنك والكامات ضمن النطاق الطبيعي.";
+  }
+}
             sampleCodes.forEach(code => {
                 let desc = getDtcDescription(code, currentLang);
                 let confirmTag = currentLang === 'ar' ? '[مؤكد]' : '[Confirmed]';
