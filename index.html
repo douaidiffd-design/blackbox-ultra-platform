@@ -3540,14 +3540,19 @@ function openTimingChainOnly() {
   if (chainPanel) chainPanel.style.setProperty("display", "block", "important");
 }
 
-           const codesToScan = (typeof sampleCodes !== "undefined" && Array.isArray(sampleCodes))
-      ? sampleCodes
-      : ["P0335", "P0171", "P0300"];
-    codesToScan.forEach(code => {
-      let desc = typeof getDtcDescription === "function" ? getDtcDescription(code, currentLang) : code;
-      let confirmTag = currentLang === 'ar' ? '[مؤكد]' : '[Confirmed]';
-      html += `- DTC <strong>${escapeHtml(code)}</strong>: ${escapeHtml(desc)} <span style="color:#00ff66;">${confirmTag}</span><br>`;
-    });
+          let html = "";
+const lang = typeof currentLang !== "undefined" ? currentLang : "ar";
+const safeText = (str) => typeof escapeHtml === "function" ? escapeHtml(str) : String(str);
+const codesToScan = (typeof sampleCodes !== "undefined" && Array.isArray(sampleCodes))
+  ? sampleCodes
+  : ["P0335", "P0171", "P0300"];
+
+codesToScan.forEach(code => {
+  let desc = typeof getDtcDescription === "function" ? getDtcDescription(code, lang) : code;
+  let confirmTag = lang === 'ar' ? '[مؤكد]' : '[Confirmed]';
+  html += `- DTC <strong>${safeText(code)}</strong>: ${safeText(desc)} <span style="color:#00ff66;">${confirmTag}</span><br>`;
+});
+   
 
             html += `</div>`;
             scanBox.innerHTML = html;
