@@ -8,10 +8,10 @@ const CORE_ASSETS = [
   "./index.html",
  
  
-  "./js/crypto.js",
-  "./js/database.js",
-  "./js/app.js",
-  "./js/diagnostics.js"
+  "./crypto.js",
+  "./database.js",
+  "./app.js",
+  "./diagnostics.js"
 ];
 
 self.addEventListener("install", (event) => {
