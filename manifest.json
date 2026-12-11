@@ -1,8 +1,13 @@
 {
-  "name": "منصة التشخيص الذكية لوحدات التحكم",
-  "short_name": "Smart ECU",
-  "start_url": "./",
-  "display": "standalone",
+  "short_name": "SmartECU",
+  "name": "Smart ECU Diagnostic Platform V2",
+  "icons": [
+    { "src": "https://cdn-icons-png.flaticon.com/512/1995/1995429.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "https://cdn-icons-png.flaticon.com/512/1995/1995429.png", "type": "image/png", "sizes": "512x512" }
+  ],
+  "start_url": "./index.html",
   "background_color": "#121212",
-  "theme_color": "#00adb5"
+  "theme_color": "#00adb5",
+  "display": "standalone",
+  "orientation": "any"
 }
