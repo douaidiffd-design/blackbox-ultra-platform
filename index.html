@@ -3554,11 +3554,18 @@ codesToScan.forEach(code => {
 });
    
 
-            html += `</div>`;
-            scanBox.innerHTML = html;
-            speakResponse(currentLang === 'ar' ? "تم إجراء الفحص الشامل بنجاح" : (currentLang === 'fr' ? "Scan rapide effectué avec succès" : "Quick scan completed successfully"));
-           
-                playBeepSound();
+       html += '</div>';
+    const scanBox = document.getElementById("scanBox") || document.getElementById("quickScanResult") || document.getElementById("timingChainResult");
+    if (scanBox) {
+      scanBox.innerHTML = html;
+    }
+    if (typeof speakResponse === "function") {
+      const lang = typeof currentLang !== "undefined" ? currentLang : "ar";
+      speakResponse(lang === 'ar' ? "تم إجراء الفحص الشامل بنجاح" : (lang === 'fr' ? "Scan rapide effectué avec succès" : "Quick scan completed successfully"));
+    }
+    if (typeof playBeepSound === "function") {
+      playBeepSound();
+        
         
 
         function renderResults(data) {
