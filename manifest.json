@@ -1,0 +1,8 @@
+{
+  "name": "منصة التشخيص الذكية لوحدات التحكم",
+  "short_name": "Smart ECU",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#00adb5"
+}
