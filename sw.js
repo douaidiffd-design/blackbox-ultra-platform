@@ -10,7 +10,7 @@ const CORE_ASSETS = [
  
   "./crypto.js",
   "./database.js",
-  "./app.js",
+ 
   "./diagnostics.js"
 ];
 
