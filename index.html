@@ -3512,10 +3512,26 @@ function openTimingChainOnly() {
     resultBox.innerHTML = "✅ السلسلة سليمة: تزامن الكرنك والكامات ضمن النطاق الطبيعي.";
   }
 
-  function analyzeTimingChain() {
+ <script>
+window.openTimingChainOnly = function () {
+  const generalPanel = document.getElementById("generalDiagPanel");
+  const chainPanel = document.getElementById("timingChainPanel");
+
+  if (generalPanel) {
+    generalPanel.style.setProperty("display", "none", "important");
+  }
+  if (chainPanel) {
+    chainPanel.style.setProperty("display", "block", "important");
+  }
+};
+
+window.openTimingChainMode = window.openTimingChainOnly;
+
+window.analyzeTimingChain = function () {
   const angleEl = document.getElementById("chainAngle");
   const noiseEl = document.getElementById("chainNoise");
   const resultBox = document.getElementById("timingChainResult");
+
   if (!resultBox) return;
 
   const angle = angleEl ? parseFloat(angleEl.value) || 0 : 0;
@@ -3523,336 +3539,59 @@ function openTimingChainOnly() {
 
   if (angle >= 5 || noise === "severe") {
     resultBox.style.color = "#ef4444";
-    resultBox.innerHTML = "تحذير حرج: تمدد خطير في سلسلة المحرك أو خطر قفز التوقيت. يُنصح بالفحص الميكانيكي الفوري.";
+    resultBox.innerHTML = "⚠️ تحذير حرج: تمدد خطير في سلسلة المحرك أو خطر قفز التوقيت. يُنصح بالفحص الميكانيكي الفوري.";
   } else if (angle >= 2.5 || noise === "mild") {
     resultBox.style.color = "#f59e0b";
-    resultBox.innerHTML = "تنبيه: بداية ارتخاء في السلسلة أو الشداد (Tensioner). يُنصح بالمراقبة وضبط التوقيت.";
+    resultBox.innerHTML = "⚡ تنبيه: بداية ارتخاء في السلسلة أو الشداد (Tensioner). يُنصح بالمراقبة وضبط التوقيت.";
   } else {
     resultBox.style.color = "#22c55e";
-    resultBox.innerHTML = "السلسلة سليمة: تزامن الكرنك والكامات ضمن النطاق الطبيعي.";
+    resultBox.innerHTML = "✅ السلسلة سليمة: تزامن الكرنك والكامات ضمن النطاق الطبيعي.";
   }
-}
+};
 
-function openTimingChainOnly() {
-  const generalPanel = document.getElementById("generalDiagPanel");
-  const chainPanel = document.getElementById("timingChainPanel");
-  if (generalPanel) generalPanel.style.setProperty("display", "none", "important");
-  if (chainPanel) chainPanel.style.setProperty("display", "block", "important");
-}
+window.runSafeQuickScan = function () {
+  const lang = typeof currentLang !== "undefined" ? currentLang : "ar";
+  const safeText = (str) =>
+    typeof escapeHtml === "function" ? escapeHtml(String(str)) : String(str);
 
-          let html = "";
-const lang = typeof currentLang !== "undefined" ? currentLang : "ar";
-const safeText = (str) => typeof escapeHtml === "function" ? escapeHtml(str) : String(str);
-const codesToScan = (typeof sampleCodes !== "undefined" && Array.isArray(sampleCodes))
-  ? sampleCodes
-  : ["P0335", "P0171", "P0300"];
+  const codesToScan =
+    typeof sampleCodes !== "undefined" && Array.isArray(sampleCodes) && sampleCodes.length > 0
+      ? sampleCodes
+      : ["P0335", "P0171", "P0300"];
 
-codesToScan.forEach(code => {
-  let desc = typeof getDtcDescription === "function" ? getDtcDescription(code, lang) : code;
-  let confirmTag = lang === 'ar' ? '[مؤكد]' : '[Confirmed]';
-  html += `- DTC <strong>${safeText(code)}</strong>: ${safeText(desc)} <span style="color:#00ff66;">${confirmTag}</span><br>`;
-});
-   
+  let html = "<div>";
+  codesToScan.forEach((code) => {
+    const desc =
+      typeof getDtcDescription === "function" ? getDtcDescription(code, lang) : code;
+    const confirmTag = lang === "ar" ? "[مؤكد]" : "[Confirmed]";
+    html += `- DTC <strong>${safeText(code)}</strong>: ${safeText(desc)} <span style="color:#00ff66;">${confirmTag}</span><br>`;
+  });
+  html += "</div>";
 
-       html += '</div>';
-    const scanBox = document.getElementById("scanBox") || document.getElementById("quickScanResult") || document.getElementById("timingChainResult");
-    if (scanBox) {
-      scanBox.innerHTML = html;
-    }
-    if (typeof speakResponse === "function") {
-      const lang = typeof currentLang !== "undefined" ? currentLang : "ar";
-      speakResponse(lang === 'ar' ? "تم إجراء الفحص الشامل بنجاح" : (lang === 'fr' ? "Scan rapide effectué avec succès" : "Quick scan completed successfully"));
-    }
-    if (typeof playBeepSound === "function") {
-      playBeepSound();
-        
-        
+  const scanBox =
+    document.getElementById("scanBox") ||
+    document.getElementById("quickScanResult") ||
+    document.getElementById("timingChainResult");
 
-        function renderResults(data) {
-            const t = translations[currentLang];
-            let descriptionText = getDtcDescription(data.code, currentLang);
-            let severityText = t.sevMedium;
-            if (data.severityKey === 'High') severityText = t.sevHigh;
-            else if (data.severityKey === 'Critical') severityText = t.sevCritical;
-            else if (data.severityKey === 'Low') severityText = t.sevLow;
+  if (scanBox) {
+    scanBox.innerHTML = html;
+  }
 
-            let isRtl = currentLang === 'ar';
-            let textAlign = isRtl ? 'right' : 'left';
-            let dirAlign = isRtl ? 'rtl' : 'ltr';
-            let res = data.engineResult;
-            let statusBadgeColor = res.success ? "#00ff66" : "#ff4d4d";
-            let statusTitleText = res.success ? t.dtcConfirmedTitle : t.dtcFilteredTitle;
+  if (typeof speakResponse === "function") {
+    const msg =
+      lang === "ar"
+        ? "تم إجراء الفحص الشامل بنجاح"
+        : lang === "fr"
+        ? "Scan rapide effectué avec succès"
+        : "Quick scan completed successfully";
+    speakResponse(msg);
+  }
 
-            let badgeTag = currentLang === 'ar' ? 'فلترة القلب النابض' : (currentLang === 'fr' ? 'Filtre Cœur' : 'Core Filtered');
-            const safeStatusTitle = escapeHtml(statusTitleText);
-            const safeBadgeTag = escapeHtml(badgeTag);
-            const safeReason = escapeHtml(res?.reason ?? "");
-            const safeInputValue = escapeHtml(data?.inputValue ?? "");
-            const safeTime = escapeHtml(res?.time ?? "");
-            const safeCode = escapeHtml(data?.code ?? "");
-            const safeDesc = escapeHtml(descriptionText);
-            const safeSeverityText = escapeHtml(severityText);
-            const safeDirAlign = dirAlign === "ltr" ? "ltr" : "rtl";
-            const safeTextAlign = textAlign === "left" ? "left" : "right";
-
-            let html = `
-                <div style="background:var(--bg-color); border:2px solid ${statusBadgeColor}; padding:10px; border-radius:8px; margin-bottom:12px;">
-                    <strong style="color:${statusBadgeColor}; font-size:16px;">${safeStatusTitle}</strong>
-                    - ${safeReason}<br>
-                    - Value: ${safeInputValue} (Time: ${safeTime} ms)
-                </div>
-                <table class="result-table" style="direction: ${safeDirAlign};">
-                    <tr><th style="text-align: ${safeTextAlign};">${escapeHtml(t.status)}</th><td>${safeStatusTitle}</td></tr>
-                    <tr><th style="text-align: ${safeTextAlign};">${escapeHtml(t.code)}</th><td>${safeCode}</td></tr>
-                    <tr><th style="text-align: ${safeTextAlign};">${escapeHtml(t.desc)}</th><td>${safeDesc}</td></tr>
-                    <tr><th style="text-align: ${safeTextAlign};">${escapeHtml(t.severity)}</th><td>${safeSeverityText}</td></tr>
-                    <tr><th style="text-align: ${safeTextAlign};">${escapeHtml(t.source)}</th><td>${safeBadgeTag}</td></tr>
-                    <tr><th style="text-align: ${safeTextAlign};">${escapeHtml(t.power)}</th><td>${escapeHtml(t.valPowerOptimal)}</td></tr>
-                    <tr><th style="${safeTextAlign}">\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u0633\u062c\u0644</th><td><button id="deleteCurrentDtcBtn" type="button" data-dtc-code="${safeCode}" onclick="handleDeleteResultCode(this.dataset.dtcCode, this)" style="padding: 8px 14px; border-radius: 6px; border: none; background: #dc2626; color: #ffffff; cursor: pointer; font-weight: bold;">\u062d\u0630\u0641 \u0627\u0644\u0643\u0648\u062f \u0645\u0646 \u0627\u0644\u0642\u0627\u0639\u062f\u0629</button></td></tr>
-                </table>
-            `;
-
-            const box = document.getElementById('resultBox');
-            if (box) box.innerHTML = html;
-        }
-
-        function exportDiagnosticReport() {
-            if (!lastData) { alert(translations[currentLang].msgEnterCode); return; }
-            const desc = getDtcDescription(lastData.code, currentLang);
-            let reportContent = `--- SMART ECU DIAGNOSTIC PLATFORM REPORT ---\nCode: ${lastData.code}\nDescription: ${desc}\nDate: ${new Date().toLocaleString()}`;
-            let blob = new Blob([reportContent], { type: 'text/plain;charset=utf-8' });
-            let link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = `ECU_Report_${lastData.code}.txt`;
-            link.click();
-        }
-
-        function cloudSyncAdvancedData() {
-            if (!lastData) { alert(translations[currentLang].msgEnterCode); return; }
-            const vinNum = document.getElementById('diagVinNum')?.value || "N/A";
-            const desc = getDtcDescription(lastData.code, currentLang);
-            appendSessionLog(lastData.code, `${desc} (VIN: ${vinNum})`, "مزامنة سحابية / Cloud Sync");
-            alert(`✔️ Cloud Sync Complete for VIN: ${vinNum}`);
-        }
-
-        function generateOfficialWorkshopReport() { window.print(); }
-
-        function toggleTheme() {
-            const root = document.getElementById('htmlRoot');
-            const currentTheme = root.getAttribute('data-theme');
-            const t = translations[currentLang];
-            if (currentTheme === 'dark') {
-                root.setAttribute('data-theme', 'light');
-                document.getElementById('themeBtn').innerText = t.themeNight;
-            } else {
-                root.setAttribute('data-theme', 'dark');
-                document.getElementById('themeBtn').innerText = t.themeDay;
-            }
-        }
-
-        function compareBinFiles() {
-            const file1Input = document.getElementById('binFile1');
-            const file2Input = document.getElementById('binFile2');
-            const resultBox = document.getElementById('bin-cmp-result');
-            const output = document.getElementById('bin-diff-output');
-            resultBox.style.display = 'block';
-            if (!file1Input.files[0] || !file2Input.files[0]) {
-                output.innerText = currentLang === 'ar' ? "⚠️ الرجاء اختيار الملفين الأصلي والمعدل لإجراء المقارنة." : (currentLang === 'fr' ? "⚠️ Veuillez choisir les deux fichiers." : "⚠️ Please select both original and modified files.");
-                return;
-            }
-            output.innerText = currentLang === 'ar' ? "✔️ تمت مقارنة الملفات بنجاح: مطابقة بنسبة 98.4%." : (currentLang === 'fr' ? "✔️ Fichiers comparés avec succès : 98.4% de correspondance." : "✔️ Files compared successfully: 98.4% match.");
-        }
-
-        const FLASK_API_URL = "http://127.0.0.1:5000/api";
-
-        async function secureApiFetch(url, options = {}) {
-            const method = (options.method || "GET").toUpperCase();
-            const isWriteOrDelete = method === "POST" || method === "PUT" || method === "DELETE";
-
-            const headers = {
-                ...(options.headers || {})
-            };
-
-            if (isWriteOrDelete) {
-                let token = (sessionStorage.getItem("smart_ecu_tech_token") || "").trim();
-                if (!token) {
-                    const entered = window.prompt("أدخل رمز الحماية التقني (X-Tech-Token):");
-                    if (!entered || !entered.trim()) {
-                        throw new Error("تم إلغاء العملية: لم يتم إدخال رمز الحماية.");
-                    }
-                    token = entered.trim();
-                    sessionStorage.setItem("smart_ecu_tech_token", token);
-                }
-                headers["X-Tech-Token"] = token;
-            }
-
-            const response = await fetch(url, {
-                ...options,
-                headers
-            });
-
-            if (response.status === 401) {
-                sessionStorage.removeItem("smart_ecu_tech_token");
-                window.alert("رمز الحماية غير صحيح أو غير مضبوط على الخادم. تم مسح الرمز، أعد المحاولة لإدخال الرمز الصحيح.");
-            }
-
-            return response;
-        }
-
-        async function validateObdCodeOnServer(code, action = "all") {
-            const response = await fetch(`${FLASK_API_URL}/validate-code`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ code, action })
-            });
-            const result = await response.json();
-            return { status: response.status, ...result };
-        }
-
-        async function syncWithFlaskServer() {
-            const btn = document.getElementById("flaskSyncBtn");
-            const originalText = btn ? btn.innerText : "";
-            if (btn) {
-                btn.disabled = true;
-                btn.innerText = "⏳ جاري المزامنة...";
-            }
-
-            try {
-                const healthRes = await fetch(`${FLASK_API_URL}/health`);
-                if (!healthRes.ok) {
-                    throw new Error("فشل الاتصال بسيرفر Flask");
-                }
-
-                const rawCustomDb = (typeof getCustomDictionary === "function") ? await getCustomDictionary() : (memoryFallbackCodes || {});
-const customDb = (rawCustomDb && typeof rawCustomDb === "object") ? rawCustomDb : {};
-
-const rawLogs = (typeof getSessionLogs === "function")
-    ? await getSessionLogs()
-    : (typeof window.loadPlatformData === "function"
-        ? await window.loadPlatformData(STORAGE_KEY_LOGS, memoryFallbackLogs || [])
-        : (memoryFallbackLogs || []));
-const localLogs = Array.isArray(rawLogs) ? rawLogs : [];
-
-                const codesPayload = Object.keys(customDb).map(code => ({
-                    code: code,
-                    desc_ar: customDb[code].ar || "",
-                    desc_fr: customDb[code].fr || customDb[code].ar || "",
-                    desc_en: customDb[code].en || customDb[code].ar || ""
-                }));
-
-                const logsPayload = localLogs.map(item => ({
-                    code: item.code || "SYSTEM",
-                    description: item.description || "",
-                    action_type: item.action || "sync",
-                    log_time: item.time || new Date().toLocaleString()
-                }));
-
-                const syncRes = await secureApiFetch(`${FLASK_API_URL}/sync-all`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        codes: codesPayload,
-                        logs: logsPayload
-                    })
-                });
-
-                if (!syncRes.ok) {
-                    const errData = await syncRes.json().catch(() => ({}));
-                    throw new Error(errData.error || `فشلت المزامنة (HTTP ${syncRes.status})`);
-                }
-
-                const codesRes = await fetch(`${FLASK_API_URL}/codes`);
-                if (codesRes.ok) {
-                    const serverCodes = await codesRes.json();
-                 const loadedDb = (typeof getCustomDictionary === "function") ? await getCustomDictionary() : (memoryFallbackCodes || {});
-const mergedDb = (loadedDb && typeof loadedDb === "object") ? Object.assign({}, loadedDb) : {};  
-                    if (Array.isArray(serverCodes)) {
-                        serverCodes.forEach(row => {
-                            if (row && row.code) {
-                                mergedDb[row.code.toUpperCase()] = {
-                                    ar: row.desc_ar || row.code,
-                                    fr: row.desc_fr || row.desc_ar || row.code,
-                                    en: row.desc_en || row.desc_ar || row.code,
-                                    timestamp: row.created_at || new Date().toLocaleString()
-                                };
-                            }
-                        });
-                    }
-                    memoryFallbackCodes = mergedDb;
-await window.savePlatformData(STORAGE_KEY_CODES, mergedDb);
-                    safeSetStorage(STORAGE_KEY_CODES, mergedDb);
-                }
-
-                const logsRes = await fetch(`${FLASK_API_URL}/logs`);
-                if (logsRes.ok) {
-                    const serverLogs = await logsRes.json();
-                    const formattedLogs = Array.isArray(serverLogs)
-                        ? serverLogs.map(row => ({
-                            code: row.code || "SYSTEM",
-                            description: row.description || "",
-                            action: row.action_type || "db_sync",
-                            time: row.log_time || row.created_at || new Date().toLocaleString()
-                        }))
-                        : [];
-
-                    const seenLogKeys = new Set();
-                    const uniqueFormattedLogs = formattedLogs.filter((item) => {
-                        const key = `${item.code}|${item.action}|${item.time}|${item.description}`;
-                        if (seenLogKeys.has(key)) return false;
-                        seenLogKeys.add(key);
-                        return true;
-                    });
-
-                    memoryFallbackLogs = uniqueFormattedLogs;
-                    safeSetStorage(STORAGE_KEY_LOGS, uniqueFormattedLogs);
-                }
-
-                if (typeof renderDictionaryList === "function") {
-                    renderDictionaryList();
-                }
-                if (typeof renderSessionLogsList === "function") {
-                    renderSessionLogsList();
-                }
-            } catch (err) {
-                console.error("Flask Sync Error:", err);
-                alert(`⚠️ ${err.message || "تعذر الاتصال بسيرفر Flask على المنفذ 5000. تأكد من تشغيل Flask."}`);
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerText = originalText || "🔄 مزامنة Flask";
-                }
-            }
-        }
-        window.syncWithFlaskServer = syncWithFlaskServer;
-
-        async function autoPushCodeToFlask(codeObj) {
-            if (!codeObj || !codeObj.code) return false;
-            const baseUrl = (typeof FLASK_API_URL !== "undefined")
-                ? FLASK_API_URL
-                : "http://127.0.0.1:5000/api";
-            try {
-                const res = await secureApiFetch(`${baseUrl}/codes`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        code: codeObj.code,
-                        desc_ar: codeObj.desc_ar || codeObj.ar || codeObj.description || codeObj.desc || codeObj.title || `كود عطل ${codeObj.code}`,
-                        desc_fr: codeObj.desc_fr || codeObj.fr || codeObj.desc_ar || codeObj.ar || codeObj.description || "",
-                        desc_en: codeObj.desc_en || codeObj.en || codeObj.desc_ar || codeObj.ar || codeObj.description || ""
-                    })
-                });
-                if (!res || !res.ok) {
-                    const errText = res ? await res.text() : "no response";
-                    console.warn("تفاصيل رفض Flask:", res ? res.status : "", errText);
-                    return false;
-                }
-                return true;
-            } catch (err) {
-                console.warn("تم تخطي الإرسال التلقائي إلى Flask:", err);
-                return false;
-            }
-        }
-    </script>
+  if (typeof playBeepSound === "function") {
+    playBeepSound();
+  }
+};
+</script>
 <script>
 window.openTimingChainOnly = function () {
   const generalPanel = document.getElementById("generalDiagPanel");
