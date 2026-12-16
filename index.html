@@ -138,7 +138,6 @@
         .lang-btn, .control-btn { background: var(--table-th-bg); color: var(--text-color); border: 1px solid var(--input-border); padding: 7px 12px; cursor: pointer; border-radius: 6px; font-size: 14px; }
         .lang-btn:hover, .lang-btn.active, .control-btn:hover { background: var(--accent-color); color: #fff; font-weight: bold; }
 
-        /* أزرار اختيار صوت الموزع الصوتي (رجل / امرأة) */
         .voice-gender-bar {
             display: flex;
             gap: 10px;
@@ -343,24 +342,77 @@
             box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
             filter: brightness(1.06);
         }
+/* ضغط المسافات العمودية لتظهر الأزرار والتقرير معاً في الشاشة */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  padding: 4px 10px !important;
+  gap: 6px !important;
+  background-color: var(--bg-color, #121212);
+}
 
-        .client-card-title {
-            font-weight: bold;
-            font-size: 16px;
-            margin-bottom: 6px;
-        }
+.top-bar .control-btn,
+#openFeedbackBtn {
+  padding: 4px 10px !important;
+  font-size: 12.5px !important;
+  margin: 0 !important;
+  position: static !important;
+}
 
-        .client-card-desc {
-            font-size: 13px;
-            opacity: 0.95;
-            line-height: 1.5;
-        }
+.container {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+
+.lang-bar {
+  margin-bottom: 4px !important;
+}
+
+#uiTitle {
+  margin: 4px 0 !important;
+  font-size: 18px !important;
+}
+
+/* ضغط الحقول والبطاقات داخل أقسام الفحص */
+.client-panel,
+.panel,
+.card,
+.section-box {
+  padding: 10px 12px !important;
+  margin-top: 6px !important;
+  margin-bottom: 6px !important;
+}
+
+.client-panel input,
+.client-panel select,
+.panel input,
+.panel select,
+.card input,
+.card select {
+  padding: 6px 8px !important;
+  margin-top: 3px !important;
+  margin-bottom: 6px !important;
+}
+
+.client-panel button,
+.panel button,
+.card button {
+  padding: 7px 12px !important;
+  margin-top: 4px !important;
+  margin-bottom: 4px !important;
+}
+      
 
         @media (max-width: 768px) {
             .client-grid-3x2 {
                 grid-template-columns: 1fr;
             }
         }
+      .app-card .icon,
+.app-card .title {
+    pointer-events: none;
+}  
     </style>
 </head>
 <body>
@@ -370,7 +422,11 @@
         <button class="control-btn" id="flaskSyncBtn" onclick="syncWithFlaskServer()" style="background:#00adb5; color:#fff; font-weight:bold;">🔄 مزامنة Flask</button>
         <button class="control-btn" id="resetBtn" onclick="showDashboard()">↩️ القائمة الرئيسية</button>
     </div>
-
+<div id="topFeedbackRow" style="display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin: 8px 0 12px;">
+  <button id="openFeedbackBtn" type="button" class="control-btn" onclick="openFeedbackModal()">
+    تقييم المنصة والملاحظات
+  </button>
+</div>
     <div class="container" id="mainContainer">
         <div class="lang-bar">
             <button class="lang-btn active" id="btn-ar" onclick="setLanguage('ar')">العربية</button>
@@ -425,10 +481,10 @@
                 <div class="icon">🚗</div>
                 <div class="title" id="lbl-diagnosis">فحص الأعطال (القلب النابض)</div>
             </div>
-         <div class="app-card card-diag" onclick="openSection('diagnosis'); if (typeof window.runTimingChainCheck === 'function') { setTimeout(window.runTimingChainCheck, 80); }">
+       <div class="app-card card-timing" onclick="openSection('timing-chain')">
     <div class="icon">⛓️</div>
-    <div class="title" id="lbl-timing-chain">فحص سلسلة المحرك الداخلية</div>
-</div>   
+    <div class="title" id="lbl-timing-chain">فحص السلسلة</div>
+</div>
             <div class="app-card card-lighting" onclick="openSection('lighting')">
                 <div class="icon">💡</div>
                 <div class="title" id="lbl-lighting">الإضاءة والسجل اليومي</div>
@@ -509,7 +565,24 @@
 
         <div id="sectionContent" style="display: none;"></div>
     </div>
+<section id="timingChainSection" style="display:none; max-width:900px; margin:16px auto; padding:16px; background:var(--card-bg, #1e293b); border-radius:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+        <h3 style="margin:0; color:#f59e0b;">⛓️ فحص سلسلة المحرك الداخلية (مستقل)</h3>
+        <button type="button" onclick="closeTimingChainPanel()" style="padding:8px 14px; border:none; border-radius:8px; background:#ef4444; color:#fff; cursor:pointer;">العودة للقائمة</button>
+    </div>
 
+    <label for="tcAngleInput">زاوية انحراف التزامن (درجة °):</label>
+    <input type="number" id="tcAngleInput" step="0.1" value="1.2" style="width:100%; padding:10px; margin:6px 0 12px; border-radius:8px; box-sizing:border-box;">
+
+    <label for="tcVoltInput">قيمة إشارة الحساس (Volt / Value):</label>
+    <input type="number" id="tcVoltInput" value="365" style="width:100%; padding:10px; margin:6px 0 12px; border-radius:8px; box-sizing:border-box;">
+
+    <button type="button" onclick="runTimingChainIndependentScan()" style="width:100%; padding:12px; border:none; border-radius:8px; background:#d97706; color:#fff; font-weight:bold; cursor:pointer;">
+        تشغيل فحص سلسلة المحرك المستقل
+    </button>
+
+    <div id="timingChainResultBox" style="margin-top:14px;"></div>
+</section>
     <section id="autoVinDiagnosticSection" class="auto-vin-panel" dir="auto" style="display: none; background: #1e293b; padding: 20px; border-radius: 12px; margin-top: 20px; color: #fff;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
             <h3 id="vinPanelTitle" style="margin: 0; color: #38bdf8;">التشخيص الأوتوماتيكي حسب رقم الشاسيه (VIN / OBD)</h3>
@@ -517,7 +590,7 @@
                 <button id="btnConnectSerial" type="button" onclick="if(typeof connectObdSerialAndScan === 'function') connectObdSerialAndScan();" style="background: #0284c7; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;">اتصال تسلسلي (Serial)</button>
                 <button id="btnScanBackend" type="button" onclick="if(typeof scanViaBackendOrDemo === 'function') scanViaBackendOrDemo();" style="background: #7c3aed; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;">فحص عبر الخادم</button>
                 <button id="btnDemoScan" type="button" onclick="if(typeof runDemoVinScan === 'function') runDemoVinScan();" style="background: #d97706; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;">تجربة فحص (Demo)</button>
-                <button id="close
+                
                 <button id="closeAutoVinBtn" type="button" onclick="closeAutoVinSection()" style="background: #ef4444; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;">إغلاق والعودة</button>
         </div>
         <div id="vinStatusBanner" class="vin-status-banner" dir="rtl">جاهز لقراءة رقم الشاسيه (VIN) أو بدء الفحص.</div>
@@ -597,9 +670,7 @@
     </section>
 
     <div id="feedbackWidgetContainer">
-        <button id="openFeedbackBtn" style="position: fixed; bottom: 12px; left: 12px; z-index: 9999; background: #2563eb; color: #fff; border: none; padding: 9px 14px; border-radius: 30px; cursor: pointer; font-family: Tahoma; font-size: 13px; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.4);">
-            💬 تقييم المنصة والملاحظات
-        </button>
+    
 
         <div id="feedbackModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); z-index: 10000; justify-content: center; align-items: center; font-family: Tahoma;">
             <div id="feedbackModalBox" style="background: #1e293b; color: #fff; padding: 20px; border-radius: 12px; width: 92%; max-width: 390px; box-shadow: 0 10px 25px rgba(0,0,0,0.6); text-align: right;">
@@ -764,9 +835,12 @@
     return memoryFallbackCodes;
 }
 
-        function saveCustomCode(code, descAr, descFr, descEn) {
+       async function saveCustomCode(code, descAr, descFr, descEn) {
             code = code.toUpperCase().trim();
-            let customDb = getCustomDictionary();
+            let customDb = await getCustomDictionary();
+            if (!customDb || typeof customDb !== "object") {
+                customDb = {};
+            }
             const finalFr = (descFr && descFr !== descAr)
                 ? descFr
                 : (typeof getDtcDescription === "function" ? getDtcDescription(code, 'fr') : descAr);
@@ -783,24 +857,25 @@
             };
 
             memoryFallbackCodes = customDb;
-            safeSetStorage(STORAGE_KEY_CODES, customDb);
+            await safeSetStorage(STORAGE_KEY_CODES, customDb);
 
             if (typeof window.saveFaultCodeToCloud === "function") {
                 window.saveFaultCodeToCloud(code, descAr);
             }
         }
 
-        function getSessionLogs() {
-            const stored = safeGetStorage(STORAGE_KEY_LOGS, null);
+        async function getSessionLogs() {
+            const stored = await safeGetStorage(STORAGE_KEY_LOGS, null);
             if (Array.isArray(stored)) {
                 memoryFallbackLogs = stored;
                 return stored;
             }
-            return memoryFallbackLogs;
+            return Array.isArray(memoryFallbackLogs) ? memoryFallbackLogs : [];
         }
 
-        function appendSessionLog(code, description, actionType) {
-            let logs = getSessionLogs();
+        async function appendSessionLog(code, description, actionType) {
+            let logs = await getSessionLogs();
+            if (!Array.isArray(logs)) logs = [];
             logs.unshift({
                 code: code,
                 description: description,
@@ -809,16 +884,19 @@
             });
             if (logs.length > 100) logs.pop();
             memoryFallbackLogs = logs;
-            safeSetStorage(STORAGE_KEY_LOGS, logs);
+            await safeSetStorage(STORAGE_KEY_LOGS, logs);
         }
+           
+            
+       
 
         function clearAllSavedLogs() {
             memoryFallbackLogs = [];
-            safeSetStorage(STORAGE_KEY_LOGS, []);
-            renderSessionLogsList();
+        async function clearAllSavedLogs() {
+            memoryFallbackLogs = [];
+            await safeSetStorage(STORAGE_KEY_LOGS, []);
+            await renderSessionLogsList();
         }
-
-        function clearSessionLogsFilter() {
             const searchEl = document.getElementById("sessionLogsSearchInput");
             const actionEl = document.getElementById("sessionLogsActionFilter");
             if (searchEl) searchEl.value = "";
@@ -882,28 +960,46 @@
             const logsContainer = document.getElementById("dailyLogsContainer") || document.getElementById("sessionLogsList");
             if (!logsContainer) return;
 
-            const baseLogs = getSessionLogs();
-            const searchTerm = searchEl ? searchEl.value.trim().toLowerCase() : "";
-            const selectedAction = actionEl ? actionEl.value : "ALL";
+          const rawLogs = typeof getSessionLogs === "function" ? getSessionLogs() : [];
+    let normalizedLogs = [];
+    if (Array.isArray(rawLogs)) {
+        normalizedLogs = rawLogs;
+    } else if (typeof rawLogs === "string" && rawLogs.trim()) {
+        try {
+            const parsed = JSON.parse(rawLogs);
+            normalizedLogs = Array.isArray(parsed)
+                ? parsed
+                : (parsed && typeof parsed === "object" ? Object.values(parsed) : []);
+        } catch (_) {
+            normalizedLogs = [];
+        }
+    } else if (rawLogs && typeof rawLogs === "object") {
+        normalizedLogs = Array.isArray(rawLogs.logs)
+            ? rawLogs.logs
+            : (Array.isArray(rawLogs.items) ? rawLogs.items : Object.values(rawLogs));
+    }
+    const baseLogs = normalizedLogs;
+    const searchTerm = searchEl ? searchEl.value.trim().toLowerCase() : "";
+    const selectedAction = actionEl ? actionEl.value : "ALL";
 
-            const filteredLogs = baseLogs.filter(item => {
-                if (!item) return false;
-                const code = String(item.code || "").toLowerCase();
-                const desc = String(item.description || "").toLowerCase();
-                const action = String(item.action || item.action_type || "").toLowerCase();
-                const time = String(item.time || item.log_time || "").toLowerCase();
+    const filteredLogs = baseLogs.filter(item => {
+        if (!item || typeof item !== "object") return false;
+        const code = String(item.code || "").toLowerCase();
+        const desc = String(item.description || "").toLowerCase();
+        const action = String(item.action || item.action_type || "").toLowerCase();
+        const time = String(item.time || item.log_time || "").toLowerCase();
 
-                const matchesAction =
-                    selectedAction === "ALL" ||
-                    (selectedAction === "CONFIRMED" && action.includes("confirmed")) ||
-                    (selectedAction === "DICTIONARY" && action.includes("dictionary")) ||
-                    action === selectedAction.toLowerCase();
+        const matchesAction =
+            selectedAction === "ALL" ||
+            (selectedAction === "CONFIRMED" && action.includes("confirmed")) ||
+            (selectedAction === "DICTIONARY" && action.includes("dictionary")) ||
+            action === selectedAction.toLowerCase();
 
-                const matchesSearch = !searchTerm ||
-                    code.includes(searchTerm) ||
-                    desc.includes(searchTerm) ||
-                    action.includes(searchTerm) ||
-                    time.includes(searchTerm);
+        const matchesSearch = !searchTerm ||
+            code.includes(searchTerm) ||
+            desc.includes(searchTerm) ||
+            action.includes(searchTerm) ||
+            time.includes(searchTerm);
 
                 return matchesAction && matchesSearch;
             });
@@ -2347,6 +2443,9 @@
         function setLanguage(lang) {
             currentLang = ['ar', 'fr', 'en'].includes(lang) ? lang : 'ar';
             const t = translations[currentLang] || translations['ar'];
+            if (typeof applyTimingChainTexts === 'function') {
+    applyTimingChainTexts();
+}
             const root = document.getElementById('htmlRoot');
             const container = document.getElementById('mainContainer');
 
@@ -2552,6 +2651,95 @@ function openAutoVinSection() {
         }
         window.closeClientModeSection = closeClientModeSection;
 
+function detectAppLang() {
+    if (typeof currentLang === 'string' && ['ar', 'fr', 'en'].includes(currentLang)) {
+        return currentLang;
+    }
+    const activeBtn = document.querySelector('.lang-btn.active');
+    if (activeBtn) {
+        const txt = activeBtn.textContent.trim().toLowerCase();
+        if (txt.includes('fran')) return 'fr';
+        if (txt.includes('eng')) return 'en';
+        if (txt.includes('عر')) return 'ar';
+    }
+    const htmlLang = (document.documentElement.lang || '').toLowerCase();
+    if (['ar', 'fr', 'en'].includes(htmlLang)) {
+        return htmlLang;
+    }
+    return 'ar';
+}
+function getChainTexts() {
+    const lang = detectAppLang();
+    const map = {
+        ar: {
+            title: '⛓️ فحص السلسلة',
+            sub: 'تقييم حالة سلسلة المحرك، الشداد، تزامن الكرنك والكامة، وصوت السلسلة.',
+            codeLbl: 'كود العطل أو انحراف التوقيت (مثال: P0016 / P0017 / P0335):',
+            codePh: 'مثال: P0016',
+            soundLbl: 'حالة صوت السلسلة عند التشغيل أو الخمول:',
+            sNorm: 'طبيعي (لا يوجد خشخشة أو طقطقة)',
+            sRattle: 'خشخشة خفيفة عند التشغيل البارد',
+            sNoise: 'صوت احتكاك أو طقطقة مستمر',
+            tensLbl: 'حالة الشداد الهيدروليكي / ضغط الزيت:',
+            tGood: 'سليم / ضغط مستقر',
+            tWeak: 'ضعف شد أو انخفاض ضغط',
+            btn: 'تشغيل فحص السلسلة',
+            codePre: 'الكود المدخل:',
+            none: 'غير مدخل',
+            okT: 'حالة السلسلة مطمئنة مبدئياً',
+            okR: 'لا توجد مؤشرات صوتية أو ضغط ضعيف ظاهرة. التزم بتغيير الزيت وفحص التزامن عند الحاجة.',
+            warnT: 'تنبيه: احتمال تمدد السلسلة أو ضعف الشد / عدم تزامن',
+            warnR: 'افحص تزامن الكرنك والكامة والشداد وضغط الزيت ميكانيكياً وتجنب الضغط العالي على المحرك.',
+            ratT: 'ملاحظة: خشخشة عند التشغيل البارد',
+            ratR: 'قد يدل على تأخر وصول ضغط الزيت للشداد أو ارتخاء طفيف؛ راقب الصوت والزيت وأكواد التوقيت.'
+        },
+        fr: {
+            title: '⛓️ Diagnostic de la chaîne',
+            sub: 'Évaluation de la chaîne moteur, du tendeur, de la synchro et du bruit.',
+            codeLbl: 'Code défaut ou calage (ex. : P0016 / P0017 / P0335) :',
+            codePh: 'Ex. : P0016',
+            soundLbl: 'Bruit de la chaîne au démarrage ou au ralenti :',
+            sNorm: 'Normal (aucun bruit)',
+            sRattle: 'Léger cliquetis au démarrage à froid',
+            sNoise: 'Bruit continu de frottement ou cliquetis',
+            tensLbl: 'Tendeur hydraulique / pression d’huile :',
+            tGood: 'Bon / pression stable',
+            tWeak: 'Tension faible ou pression basse',
+            btn: 'Lancer le diagnostic de la chaîne',
+            codePre: 'Code saisi :',
+            none: 'Non saisi',
+            okT: 'État de la chaîne rassurant à première vue',
+            okR: 'Aucun bruit anormal ni baisse de pression signalée. Respectez la vidange et vérifiez le calage si besoin.',
+            warnT: 'Alerte : allongement probable, manque de tension ou décalage',
+            warnR: 'Vérifiez la synchronisation, le tendeur et la pression d’huile ; évitez les fortes charges.',
+            ratT: 'Remarque : cliquetis à froid',
+            ratR: 'Peut indiquer un retard de pression d’huile ou un léger jeu ; surveillez le bruit et l’huile.'
+        },
+        en: {
+            title: '⛓️ Timing Chain Check',
+            sub: 'Check timing chain condition, tensioner, cam/crank sync, and chain noise.',
+            codeLbl: 'Fault or timing code (e.g., P0016 / P0017 / P0335):',
+            codePh: 'Ex: P0016',
+            soundLbl: 'Chain sound at startup or idle:',
+            sNorm: 'Normal (no noise)',
+            sRattle: 'Light rattle on cold start',
+            sNoise: 'Continuous grinding or rattle',
+            tensLbl: 'Hydraulic tensioner / oil pressure:',
+            tGood: 'Good / stable pressure',
+            tWeak: 'Weak tension or low pressure',
+            btn: 'Run Timing Chain Check',
+            codePre: 'Entered Code:',
+            none: 'Not entered',
+            okT: 'Timing chain looks reassuring initially',
+            okR: 'No abnormal noise or low-pressure signs entered. Keep oil changes on schedule and verify timing if needed.',
+            warnT: 'Warning: possible chain stretch, weak tension, or timing mismatch',
+            warnR: 'Inspect cam/crank correlation, tensioner, and oil pressure; avoid heavy load until checked.',
+            ratT: 'Note: cold-start rattle',
+            ratR: 'May indicate delayed oil pressure to tensioner or minor slack; monitor noise, oil, and codes.'
+        }
+    };
+    return map[lang] || map.ar;
+}
         function openSection(type) {
             activeSectionType = type;
             if (type !== 'diagnosis' && liveDataInterval) {
@@ -2567,8 +2755,13 @@ function openAutoVinSection() {
             const contentDiv = document.getElementById('sectionContent');
 
             resetSubPanelsToDefault();
+            if (type === 'timing-chain') {
+            renderTimingChainSection();
+            return;
+        }
             if (menu) menu.style.display = 'none';
             if (!contentDiv) return;
+
 
             contentDiv.style.display = 'block';
             const t = translations[currentLang] || translations['ar'];
@@ -2612,23 +2805,36 @@ function openAutoVinSection() {
                         <div id="voiceStatusBox" style="margin-top:12px; font-weight:bold; color:var(--accent-color); font-size:15px;"></div>
                     </div>
                 `;
-            } else if (type === 'auto_fixer') {
+           } else if (type === 'timing-chain') {
+                const t = typeof getChainTexts === 'function' ? getChainTexts() : null;
                 html += `
                     <div class="tool-card">
-                        <h3>⚡ ${t.autoFixerTitle}</h3>
-                        <p style="font-size:14px; color:#aaa;">${t.autoFixerSub}</p>
-                        <button class="action-btn" style="background:#38b000; color:#000;" onclick="runAutoMapFixer()">${t.runAutoFixBtn}</button>
-                        <div id="autoFixResultBox" style="margin-top:12px;"></div>
+                        <h3 id="chainTitle">${t && t.title ? t.title : '⛓️ فحص السلسلة'}</h3>
+                        <p id="chainSub" style="font-size:14px; color:#aaa;">${t && t.sub ? t.sub : 'تقييم حالة سلسلة المحرك، الشداد، تزامن الكرنك والكامة، وصوت السلسلة'}</p>
+                        <label id="chainCodeLbl" for="chainCodeInput">${t && t.codeLbl ? t.codeLbl : 'كود العطل أو انحراف التوقيت (مثال: P0016 / P0017 / P0335):'}</label>
+                        <input type="text" id="chainCodeInput" placeholder="${t && t.codePh ? t.codePh : 'مثال: P0016'}">
+                        <label id="chainSoundLbl" for="chainSoundInput">${t && t.soundLbl ? t.soundLbl : 'حالة صوت السلسلة عند التشغيل أو الخمول:'}</label>
+                        <select id="chainSoundInput">
+                            <option value="normal">${t && t.sNorm ? t.sNorm : 'طبيعي (لا يوجد خشخشة أو طقطقة)'}</option>
+                            <option value="startup_rattle">${t && t.sRattle ? t.sRattle : 'خشخشة خفيفة عند التشغيل البارد'}</option>
+                            <option value="constant_noise">${t && t.sNoise ? t.sNoise : 'صوت احتكاك أو طقطقة مستمر'}</option>
+                        </select>
+                        <label id="chainTensLbl" for="chainTensionInput">${t && t.tensLbl ? t.tensLbl : 'حالة الشداد الهيدروليكي / ضغط الزيت:'}</label>
+                        <select id="chainTensionInput">
+                            <option value="good">${t && t.tGood ? t.tGood : 'سليم / ضغط مستقر'}</option>
+                            <option value="weak">${t && t.tWeak ? t.tWeak : 'ضعف شد أو انخفاض ضغط'}</option>
+                        </select>
+                        <button type="button" id="chainRunBtn" class="action-btn" onclick="runTimingChainCheck()" style="background:#00adb5; margin-top:12px; padding:10px 18px; border-radius:8px; cursor:pointer; font-weight:bold;">${t && t.btn ? t.btn : 'تشغيل فحص السلسلة'}</button>
+                        <div id="chainResultBox" style="margin-top:12px; padding:12px; border-radius:8px; display:none;"></div>
                     </div>
+                `;
+            } else if (type === 'auto_fixer') {
+                html += `
+                    
                 `;
             } else if (type === 'qr_reports') {
                 html += `
-                    <div class="tool-card">
-                        <h3>📱 ${t.qrTitle}</h3>
-                        <p style="font-size:14px; color:#aaa;">${t.qrSub}</p>
-                        <button class="action-btn" style="background:#fb8500; color:#000;" onclick="generateQRReport()">${t.generateQrBtn}</button>
-                        <div id="qrCodeBox" style="margin-top:12px; text-align:center;"></div>
-                    </div>
+                    
                 `;
             } else if (type === 'brands') {
                 let brandOptions = '';
@@ -2690,8 +2896,7 @@ function openAutoVinSection() {
 
                         <button class="action-btn" onclick="runDiagnosis()">${t.searchBtn}</button>
                         <button class="action-btn" style="background:#4361ee; margin-top:8px;" onclick="runQuickScan()">${t.quickScanBtn}</button>
-<button id="timingChainCheckBtn" type="button" class="action-btn" style="background:#d97706; color:#fff; margin-top:8px; width:100%; display:block; box-sizing:border-box;" onclick="runTimingChainCheck()">⛓️ فحص سلسلة المحرك الداخلية (Timing Chain)</button>
-                        <button class="action-btn export-btn" onclick="exportDiagnosticReport()">${t.exportReportBtn}</button>
+
                         <button class="action-btn cloud-sync-btn" onclick="cloudSyncAdvancedData()">${t.saveRecordBtn}</button>
                         <div id="quickScanResults" style="margin-top: 12px;"></div>
                         <div id="resultBox"></div>
@@ -3073,15 +3278,47 @@ function openAutoVinSection() {
                 `;
             }
 
-            contentDiv.innerHTML = html;
-            contentDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
             if (type === 'voice_diag') {
                 updateVoiceGenderButtonsUI();
             }
             if (lastData && activeSectionType === 'diagnosis') {
                 renderResults(lastData);
             }
+            contentDiv.innerHTML = html;
         }
+
+        function renderTimingChainSection() {
+            const contentDiv = document.getElementById('sectionContent');
+            if (!contentDiv) return;
+            const t = typeof getChainTexts === 'function' ? getChainTexts() : null;
+            contentDiv.style.display = 'block';
+            contentDiv.innerHTML = `
+                <button type="button" class="back-menu-btn" onclick="showDashboard()">${(typeof translations !== 'undefined' && translations[currentLang] && translations[currentLang].backBtn) || 'العودة للقائمة'}</button>
+                <div class="tool-card">
+                    <h3 id="chainTitle">${t && t.title ? t.title : '⛓️ فحص السلسلة'}</h3>
+                    <p id="chainSub" style="font-size:14px; color:#aaa;">${t && t.sub ? t.sub : 'تقييم حالة سلسلة المحرك، الشداد، تزامن الكرنك والكامة، وصوت السلسلة'}</p>
+                    <label id="chainCodeLbl" for="chainCodeInput">${t && t.codeLbl ? t.codeLbl : 'كود العطل أو انحراف التوقيت (مثال: P0016 / P0017 / P0335):'}</label>
+                    <input type="text" id="chainCodeInput" placeholder="${t && t.codePh ? t.codePh : 'مثال: P0016'}">
+                    <label id="chainSoundLbl" for="chainSoundInput">${t && t.soundLbl ? t.soundLbl : 'حالة صوت السلسلة عند التشغيل أو الخمول:'}</label>
+                    <select id="chainSoundInput">
+                        <option value="normal">${t && t.sNorm ? t.sNorm : 'طبيعي (لا يوجد خشخشة أو طقطقة)'}</option>
+                        <option value="startup_rattle">${t && t.sRattle ? t.sRattle : 'خشخشة خفيفة عند التشغيل البارد'}</option>
+                        <option value="constant_noise">${t && t.sNoise ? t.sNoise : 'صوت احتكاك أو طقطقة مستمر'}</option>
+                    </select>
+                    <label id="chainTensLbl" for="chainTensionInput">${t && t.tensLbl ? t.tensLbl : 'حالة الشداد الهيدروليكي / ضغط الزيت:'}</label>
+                    <select id="chainTensionInput">
+                        <option value="good">${t && t.tGood ? t.tGood : 'سليم / ضغط مستقر'}</option>
+                        <option value="weak">${t && t.tWeak ? t.tWeak : 'ضعف شد أو انخفاض ضغط'}</option>
+                    </select>
+                    <button type="button" id="chainRunBtn" class="action-btn" onclick="runTimingChainCheck()" style="background:#00adb5; margin-top:12px; padding:10px 18px; border-radius:8px; cursor:pointer; font-weight:bold;">${t && t.btn ? t.btn : 'تشغيل فحص السلسلة'}</button>
+                    <div id="chainResultBox" style="margin-top:12px; padding:12px; border-radius:8px; display:none;"></div>
+                </div>
+            `;
+            const menu = document.getElementById('dashboardMenu');
+            if (menu) menu.style.display = 'none';
+            contentDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
         window.openSection = openSection;
 
         function manualSaveSessionLog() {
@@ -3157,14 +3394,36 @@ function openAutoVinSection() {
         }
         window.initBrandDiagnostics = initBrandDiagnostics;
 
-        function executeSolutionSearch() {
+       function executeSolutionSearch() {
             const input = document.getElementById('solCodeInput');
             const resBox = document.getElementById('solResultBox');
+            const lang = typeof currentLang !== "undefined" ? currentLang : "ar";
+            const t = (typeof translations !== "undefined" && translations[lang]) ? translations[lang] : {};
+
             if (!input || !resBox) return;
+
             const val = input.value.trim();
-            if (!val) { alert(translations[currentLang].msgEnterCode); return; }
-            resBox.innerHTML = `<div style="background:var(--bg-color); border:1px solid var(--accent-color); padding:10px; border-radius:8px; font-size:14px;"><strong>✔️ Solution [${escapeHtml(val.toUpperCase())}]:</strong><br>1. Inspect Wiring Harness.<br>2. Clear DTC & Test.</div>`;
+            if (!val) {
+                alert(t.msgEnterCode || "الرجاء إدخال كود العطل أولاً");
+                return;
+            }
+
+            const safeCode = escapeHtml(val.toUpperCase());
+            let html = "";
+
+            if (lang === "ar") {
+                html = `<div style="background:var(--bg-color); border:1px solid var(--accent-color); padding:10px; border-radius:8px; font-size:14px;" dir="rtl"><strong>الحل [${safeCode}]:</strong><br><div style="text-align:right; line-height:1.7;">1. فحص ضفيرة الأسلاك والفيش والتأكد من سلامة التوصيل.<br>2. مسح كود العطل (DTC) وتجربة السيارة بعد الإصلاح.</div></div>`;
+            } else if (lang === "fr") {
+                html = `<div style="background:var(--bg-color); border:1px solid var(--accent-color); padding:10px; border-radius:8px; font-size:14px;" dir="ltr"><strong>Solution [${safeCode}]:</strong><br><div style="text-align:left; line-height:1.7;">1. Inspecter le faisceau électrique et les connecteurs.<br>2. Effacer le code défaut (DTC) et effectuer un essai routier.</div></div>`;
+            } else {
+                html = `<div style="background:var(--bg-color); border:1px solid var(--accent-color); padding:10px; border-radius:8px; font-size:14px;" dir="ltr"><strong>Solution [${safeCode}]:</strong><br><div style="text-align:left; line-height:1.7;">1. Inspect Wiring Harness and connectors.<br>2. Clear DTC &amp; Test drive.</div></div>`;
+            }
+
+            resBox.style.display = "block";
+            resBox.innerHTML = html;
+            if (typeof playBeepSound === "function") playBeepSound();
         }
+        
 
         function executeMatrixAnalysis() {
             const input = document.getElementById('matrixInput');
@@ -3230,7 +3489,7 @@ function openAutoVinSection() {
             playBeepSound();
         }
 
-       async function renderDictionaryList() {
+        async function renderDictionaryList() {
             const listDiv = document.getElementById('dictionaryList');
             if (!listDiv) return;
 
@@ -3303,8 +3562,8 @@ function openAutoVinSection() {
                 `;
             };
 
-           let customDb = (typeof getCustomDictionary === "function") ? await getCustomDictionary() : (memoryFallbackCodes || {});
-if (!customDb || typeof customDb !== "object") customDb = {};
+            let customDb = (typeof getCustomDictionary === "function") ? await getCustomDictionary() : (memoryFallbackCodes || {});
+            if (!customDb || typeof customDb !== "object") customDb = {};
             let customKeys = Object.keys(customDb).reverse();
 
             customKeys.forEach(code => {
@@ -3437,7 +3696,7 @@ if (!customDb || typeof customDb !== "object") customDb = {};
         }
 </script>
 <script src="js/database.js"></script>
-        <script src="js/diagnostics.js"></script>
+<script src="js/diagnostics.js"></script>
 <script>
         function runQuickScan() {
             const t = translations[currentLang];
@@ -3460,8 +3719,7 @@ if (!customDb || typeof customDb !== "object") customDb = {};
             html += `</div>`;
             scanBox.innerHTML = html;
             speakResponse(currentLang === 'ar' ? "تم إجراء الفحص الشامل بنجاح" : (currentLang === 'fr' ? "Scan rapide effectué avec succès" : "Quick scan completed successfully"));
-           
-                playBeepSound();
+            playBeepSound();
         }
 
         function renderResults(data) {
@@ -3512,6 +3770,53 @@ if (!customDb || typeof customDb !== "object") customDb = {};
             if (box) box.innerHTML = html;
         }
 
+ function handleDeleteResultCode(targetCode) {
+    const currentData = (typeof lastData !== "undefined" && lastData)
+        ? lastData
+        : window.lastData;
+
+    if (!currentData) return;
+
+    const normalizedTarget = String(targetCode ?? "").trim().toUpperCase();
+
+    if (Array.isArray(currentData.codes)) {
+        currentData.codes = currentData.codes.filter((item) => {
+            const codeVal = typeof item === "object" && item !== null
+                ? String(item.code || item.dtc || item.id || "").trim().toUpperCase()
+                : String(item ?? "").trim().toUpperCase();
+            return codeVal !== normalizedTarget;
+        });
+    }
+
+    if (typeof currentData.code === "string" && currentData.code.trim().toUpperCase() === normalizedTarget) {
+        if (Array.isArray(currentData.codes) && currentData.codes.length > 0) {
+            const firstItem = currentData.codes[0];
+            currentData.code = typeof firstItem === "object" && firstItem !== null
+                ? String(firstItem.code || firstItem.dtc || firstItem.id || "")
+                : String(firstItem ?? "");
+        } else {
+            currentData.code = "";
+        }
+    }
+
+    if (typeof lastData !== "undefined") {
+        lastData = currentData;
+    }
+    window.lastData = currentData;
+
+    if (typeof runCoreDiagnosticEngine === "function") {
+        currentData.engineResult = runCoreDiagnosticEngine(
+            currentData.code || "",
+            currentData.input || {}
+        );
+    }
+
+    if (typeof renderResults === "function") {
+        renderResults(currentData);
+    }
+}
+
+window.handleDeleteResultCode = handleDeleteResultCode;
         function exportDiagnosticReport() {
             if (!lastData) { alert(translations[currentLang].msgEnterCode); return; }
             const desc = getDtcDescription(lastData.code, currentLang);
@@ -3620,14 +3925,14 @@ if (!customDb || typeof customDb !== "object") customDb = {};
                 }
 
                 const rawCustomDb = (typeof getCustomDictionary === "function") ? await getCustomDictionary() : (memoryFallbackCodes || {});
-const customDb = (rawCustomDb && typeof rawCustomDb === "object") ? rawCustomDb : {};
+                const customDb = (rawCustomDb && typeof rawCustomDb === "object") ? rawCustomDb : {};
 
-const rawLogs = (typeof getSessionLogs === "function")
-    ? await getSessionLogs()
-    : (typeof window.loadPlatformData === "function"
-        ? await window.loadPlatformData(STORAGE_KEY_LOGS, memoryFallbackLogs || [])
-        : (memoryFallbackLogs || []));
-const localLogs = Array.isArray(rawLogs) ? rawLogs : [];
+                const rawLogs = (typeof getSessionLogs === "function")
+                    ? await getSessionLogs()
+                    : (typeof window.loadPlatformData === "function"
+                        ? await window.loadPlatformData(STORAGE_KEY_LOGS, memoryFallbackLogs || [])
+                        : (memoryFallbackLogs || []));
+                const localLogs = Array.isArray(rawLogs) ? rawLogs : [];
 
                 const codesPayload = Object.keys(customDb).map(code => ({
                     code: code,
@@ -3660,8 +3965,8 @@ const localLogs = Array.isArray(rawLogs) ? rawLogs : [];
                 const codesRes = await fetch(`${FLASK_API_URL}/codes`);
                 if (codesRes.ok) {
                     const serverCodes = await codesRes.json();
-                 const loadedDb = (typeof getCustomDictionary === "function") ? await getCustomDictionary() : (memoryFallbackCodes || {});
-const mergedDb = (loadedDb && typeof loadedDb === "object") ? Object.assign({}, loadedDb) : {};  
+                    const loadedDb = (typeof getCustomDictionary === "function") ? await getCustomDictionary() : (memoryFallbackCodes || {});
+                    const mergedDb = (loadedDb && typeof loadedDb === "object") ? Object.assign({}, loadedDb) : {};  
                     if (Array.isArray(serverCodes)) {
                         serverCodes.forEach(row => {
                             if (row && row.code) {
@@ -3675,7 +3980,7 @@ const mergedDb = (loadedDb && typeof loadedDb === "object") ? Object.assign({}, 
                         });
                     }
                     memoryFallbackCodes = mergedDb;
-await window.savePlatformData(STORAGE_KEY_CODES, mergedDb);
+                    await window.savePlatformData(STORAGE_KEY_CODES, mergedDb);
                     safeSetStorage(STORAGE_KEY_CODES, mergedDb);
                 }
 
@@ -3782,40 +4087,40 @@ await window.savePlatformData(STORAGE_KEY_CODES, mergedDb);
         };
 
         const allCodesRef = ref(db, 'ecu_codes/');
-      onValue(allCodesRef, async (snapshot) => {
-    const data = snapshot.val();
-    if (data) {
-        let localDb = await window.loadPlatformData('ecu_custom_learned_codes_v2', {});
-        if (!localDb || typeof localDb !== 'object') {
-            localDb = {};
-        }
-        let updated = false;
+        onValue(allCodesRef, async (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                let localDb = await window.loadPlatformData('ecu_custom_learned_codes_v2', {});
+                if (!localDb || typeof localDb !== 'object') {
+                    localDb = {};
+                }
+                let updated = false;
 
-        for (let key in data) {
-            if (key.startsWith('feedback_')) continue;
-            let item = data[key];
-            let desc = typeof item === 'object' ? (item.ar || item.description || '') : item;
+                for (let key in data) {
+                    if (key.startsWith('feedback_')) continue;
+                    let item = data[key];
+                    let desc = typeof item === 'object' ? (item.ar || item.description || '') : item;
 
-            if (!localDb[key]) {
-                localDb[key] = {
-                    ar: desc,
-                    fr: desc,
-                    en: desc,
-                    timestamp: item.timestamp || new Date().toLocaleString()
-                };
-                updated = true;
+                    if (!localDb[key]) {
+                        localDb[key] = {
+                            ar: desc,
+                            fr: desc,
+                            en: desc,
+                            timestamp: item.timestamp || new Date().toLocaleString()
+                        };
+                        updated = true;
+                    }
+                }
+
+                if (updated) {
+                    await window.savePlatformData('ecu_custom_learned_codes_v2', localDb);
+                }
             }
-        }
 
-        if (updated) {
-            await window.savePlatformData('ecu_custom_learned_codes_v2', localDb);
-        }
-    }
-
-    if (typeof renderDictionaryList === "function") {
-        renderDictionaryList();
-    }
-});
+            if (typeof renderDictionaryList === "function") {
+                renderDictionaryList();
+            }
+        });
     </script>
 
     <script>
@@ -3859,6 +4164,16 @@ await window.savePlatformData(STORAGE_KEY_CODES, mergedDb);
                     return;
                 }
 
+                const tcCard = e.target.closest('#cardTimingChain, #lbl-timing-chain');
+                if (tcCard && !e.target.closest('#timingChainSection')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (typeof window.openTimingChainPanel === 'function') {
+                        window.openTimingChainPanel();
+                    }
+                    return;
+                }            
+
                 const appCard = e.target.closest('.app-card[onclick*="openSection"]');
                 if (appCard) {
                     const attr = appCard.getAttribute('onclick') || '';
@@ -3887,9 +4202,9 @@ await window.savePlatformData(STORAGE_KEY_CODES, mergedDb);
             const LOCAL_API_BASE = "http://127.0.0.1:5000/api";
             const isLocalHost =
                 location.hostname === "127.0.0.1" || location.hostname === "localhost";
-if (isLocalHost && !sessionStorage.getItem("smart_ecu_tech_token")) {
-    sessionStorage.setItem("smart_ecu_tech_token", "SMART_ECU_2026_TOKEN");
-}
+            if (isLocalHost && !sessionStorage.getItem("smart_ecu_tech_token")) {
+                sessionStorage.setItem("smart_ecu_tech_token", "SMART_ECU_2026_TOKEN");
+            }
             async function isLocalFlaskReachable(timeoutMs = 1200) {
                 if (!isLocalHost && typeof window.FORCE_LOCAL_FLASK !== "true") {
                     return false;
@@ -3907,12 +4222,6 @@ if (isLocalHost && !sessionStorage.getItem("smart_ecu_tech_token")) {
                 } finally {
                     clearTimeout(timer);
                 }
-                (function initLocalDevToken() {
-    const isLocalHost = ["127.0.0.1", "localhost"].includes(window.location.hostname);
-    if (isLocalHost && !sessionStorage.getItem("smart_ecu_tech_token")) {
-        sessionStorage.setItem("smart_ecu_tech_token", "SMART_ECU_2026_TOKEN");
-    }
-})();
             }
 
             window.secureApiFetch = async function (url, options = {}) {
@@ -3966,15 +4275,14 @@ if (isLocalHost && !sessionStorage.getItem("smart_ecu_tech_token")) {
                     }
 
                     const rawCustomDb = (typeof getCustomDictionary === "function") ? await getCustomDictionary() : (memoryFallbackCodes || {});
-const customDb = (rawCustomDb && typeof rawCustomDb === "object") ? rawCustomDb : {};
-                 
+                    const customDb = (rawCustomDb && typeof rawCustomDb === "object") ? rawCustomDb : {};
 
-const rawLogs = (typeof getSessionLogs === "function")
-    ? await getSessionLogs()
-    : (typeof window.loadPlatformData === "function"
-        ? await window.loadPlatformData(STORAGE_KEY_LOGS, memoryFallbackLogs || [])
-        : (memoryFallbackLogs || []));
-const localLogs = Array.isArray(rawLogs) ? rawLogs : [];
+                    const rawLogs = (typeof getSessionLogs === "function")
+                        ? await getSessionLogs()
+                        : (typeof window.loadPlatformData === "function"
+                            ? await window.loadPlatformData(STORAGE_KEY_LOGS, memoryFallbackLogs || [])
+                            : (memoryFallbackLogs || []));
+                    const localLogs = Array.isArray(rawLogs) ? rawLogs : [];
 
                     await window.secureApiFetch(`${LOCAL_API_BASE}/sync-all`, {
                         method: "POST",
@@ -4028,7 +4336,7 @@ const localLogs = Array.isArray(rawLogs) ? rawLogs : [];
         })();
     </script>
     <script src="js/crypto.js"></script>
-ب    <script>
+    <script>
 (function setupEncryptedStorageBridge() {
   const TARGET_KEYS = [
     "customDtcDictionary",
@@ -4068,9 +4376,9 @@ const localLogs = Array.isArray(rawLogs) ? rawLogs : [];
     }
   };
 })();
-</script>
-<script>
-window.loadPlatformData = async function (key, fallback = null) {
+    </script>
+    <script>
+        window.loadPlatformData = async function (key, fallback = null) {
   try {
     const raw = window.getEncryptedItem
       ? await window.getEncryptedItem(key)
@@ -4098,6 +4406,212 @@ window.savePlatformData = async function (key, value) {
     console.error("savePlatformData error for", key, err);
   }
 };
+
+function detectAppLang() {
+    if (typeof currentLang === 'string' && ['ar', 'fr', 'en'].includes(currentLang)) {
+        return currentLang;
+    }
+    const activeBtn = document.querySelector('.lang-btn.active');
+    if (activeBtn) {
+        const txt = activeBtn.textContent.trim().toLowerCase();
+        if (txt.includes('fran') || txt === 'fr') return 'fr';
+        if (txt.includes('eng') || txt === 'en') return 'en';
+        if (txt.includes('عر') || txt === 'ar') return 'ar';
+    }
+    const htmlLang = (document.documentElement.lang || '').toLowerCase();
+    if (['ar', 'fr', 'en'].includes(htmlLang)) {
+        return htmlLang;
+    }
+    return 'ar';
+}
+
+function getChainTexts() {
+    const lang = detectAppLang();
+    const map = {
+        ar: {
+            title: '⛓️ فحص السلسلة',
+            sub: 'تقييم حالة سلسلة المحرك، الشداد، تزامن الكرنك والكامة، وصوت السلسلة',
+            codeLbl: 'كود العطل أو انحراف التوقيت (مثال: P0016 / P0017 / P0335):',
+            codePh: 'مثال: P0016',
+            soundLbl: 'حالة صوت السلسلة عند التشغيل أو الخمول:',
+            sNorm: 'طبيعي (لا يوجد خشخشة أو طقطقة)',
+            sRattle: 'خشخشة خفيفة عند التشغيل البارد',
+            sNoise: 'صوت احتكاك أو طقطقة مستمر',
+            tensLbl: 'حالة الشداد الهيدروليكي / ضغط الزيت:',
+            tGood: 'سليم / ضغط مستقر',
+            tWeak: 'ضعف شد أو انخفاض ضغط',
+            btn: 'تشغيل فحص السلسلة',
+            codePre: 'الكود المدخل: ',
+            none: 'غير مدخل',
+            okT: 'حالة السلسلة مطمئنة مبدئياً',
+            okR: 'لا توجد مؤشرات صوتية أو ضغط ضعيف ظاهرة. التزم بتغيير الزيت وفحص التزامن عند الحاجة.',
+            warnT: 'تنبيه: احتمال تمدد السلسلة أو ضعف الشد / عدم تزامن',
+            warnR: 'افحص تطابق الكرنك والكامة والشداد وضغط الزيت ميكانيكياً وتجنب الضغط العالي على المحرك.',
+            ratT: 'ملاحظة: خشخشة عند التشغيل البارد',
+            ratR: 'قد يدل على تأخر وصول ضغط الزيت للشداد أو ارتخاء طفيف؛ راقب الصوت والزيت وأكواد التوقيت.'
+        },
+        fr: {
+            title: '⛓️ Diagnostic de la chaîne',
+            sub: 'Évaluation de la chaîne moteur, du tendeur, de la synchronisation et du bruit.',
+            codeLbl: 'Code défaut ou calage (ex. : P0016 / P0017 / P0335) :',
+            codePh: 'Ex. : P0016',
+            soundLbl: 'Bruit de la chaîne au démarrage ou au ralenti :',
+            sNorm: 'Normal (aucun bruit)',
+            sRattle: 'Léger cliquetis au démarrage à froid',
+            sNoise: 'Bruit de frottement ou cliquetis continu',
+            tensLbl: 'État du tendeur hydraulique / pression d’huile :',
+            tGood: 'Bon / pression stable',
+            tWeak: 'Tension faible ou baisse de pression',
+            btn: 'Lancer le diagnostic de la chaîne',
+            codePre: 'Code saisi : ',
+            none: 'Non saisi',
+            okT: 'État de la chaîne rassurant a priori',
+            okR: 'Aucun bruit anormal ni signe de faible pression. Respectez les vidanges et contrôlez la synchro si besoin.',
+            warnT: 'Attention : allongement possible, tension faible ou défaut de synchro',
+            warnR: 'Contrôlez la corrélation arbre à cames/vilebrequin, le tendeur et la pression d’huile ; évitez les hauts régimes.',
+            ratT: 'Remarque : cliquetis au démarrage à froid',
+            ratR: 'Peut indiquer une montée en pression d’huile retardée ou un léger jeu ; surveillez bruit, huile et codes.'
+        },
+        en: {
+            title: '⛓️ Timing Chain Check',
+            sub: 'Evaluate timing chain condition, tensioner, cam/crank sync, and chain noise.',
+            codeLbl: 'Fault code or timing drift (e.g. P0016 / P0017 / P0335):',
+            codePh: 'e.g. P0016',
+            soundLbl: 'Timing chain sound at startup or idle:',
+            sNorm: 'Normal (no rattle or knock)',
+            sRattle: 'Light rattle on cold start',
+            sNoise: 'Continuous grinding or knocking noise',
+            tensLbl: 'Hydraulic tensioner / oil pressure status:',
+            tGood: 'Good / stable pressure',
+            tWeak: 'Weak tension or low pressure',
+            btn: 'Run Timing Chain Check',
+            codePre: 'Entered code: ',
+            none: 'Not entered',
+            okT: 'Timing chain condition looks acceptable initially',
+            okR: 'No abnormal noise or low-pressure signs entered. Keep oil changes on schedule and check timing when needed.',
+            warnT: 'Warning: possible chain stretch, weak tension, or timing mismatch',
+            warnR: 'Inspect cam/crank correlation, tensioner, and oil pressure; avoid high engine load.',
+            ratT: 'Note: cold-start rattle',
+            ratR: 'May indicate delayed oil pressure to tensioner or minor slack; monitor sound, oil, and timing codes.'
+        }
+    };
+    return map[lang] || map.ar;
+}
+
+function refreshChainCardTitle() {
+    const t = getChainTexts();
+    const lbl = document.getElementById('lbl-timing-chain');
+    if (lbl && t && t.title) {
+        lbl.textContent = t.title.replace(/^[^\p{L}\p{N}]+/u, '').trim();
+    }
+
+    const cards = document.querySelectorAll('.tool-card, .card, .section-card, [class*="card"]');
+    cards.forEach((card) => {
+        const txt = card.textContent || '';
+        const hasChainMarkers =
+            txt.includes('فحص السلسلة') ||
+            txt.includes('Diagnostic de la chaîne') ||
+            txt.includes('Timing Chain Check') ||
+            card.querySelector('#chainCodeInput, #chainSoundInput, #chainTensionInput, #chainResultBox');
+
+        if (!hasChainMarkers) return;
+
+        const heading = card.querySelector('h1, h2, h3, h4, .card-title, .tool-title');
+        if (heading && t && t.title) {
+            heading.textContent = t.title;
+        }
+    });
+}
+
+function applyTimingChainTexts() {
+    const t = getChainTexts();
+    refreshChainCardTitle();
+
+    const byId = (id, text) => {
+        const el = document.getElementById(id);
+        if (el && text !== undefined) el.textContent = text;
+    };
+
+    byId('chainTitle', t.title);
+    byId('chainSub', t.sub);
+    byId('chainCodeLbl', t.codeLbl);
+    byId('chainSoundLbl', t.soundLbl);
+    byId('chainTensLbl', t.tensLbl);
+    byId('chainRunBtn', t.btn);
+
+    const codeInput = document.getElementById('chainCodeInput');
+    if (codeInput) {
+        codeInput.placeholder = t.codePh;
+    }
+
+    const soundSelect = document.getElementById('chainSoundInput');
+    if (soundSelect && soundSelect.options.length >= 3) {
+        soundSelect.options[0].textContent = t.sNorm;
+        soundSelect.options[1].textContent = t.sRattle;
+        soundSelect.options[2].textContent = t.sNoise;
+    }
+
+    const tensionSelect = document.getElementById('chainTensionInput');
+    if (tensionSelect && tensionSelect.options.length >= 2) {
+        tensionSelect.options[0].textContent = t.tGood;
+        tensionSelect.options[1].textContent = t.tWeak;
+    }
+
+    const resultBox = document.getElementById('chainResultBox');
+    if (resultBox && resultBox.innerHTML.trim() !== '' && typeof runTimingChainCheck === 'function') {
+        runTimingChainCheck();
+    }
+}
+
+(function attachChainLangHooks() {
+    if (typeof window.setLanguage === 'function' && !window.__chainLangHooked) {
+        const origSetLanguage = window.setLanguage;
+        window.setLanguage = function (...args) {
+            const res = origSetLanguage.apply(this, args);
+            setTimeout(applyTimingChainTexts, 0);
+            return res;
+        };
+        window.__chainLangHooked = true;
+    }
+
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button, a, [role="button"], .lang-btn, [data-lang]');
+        if (!btn) return;
+        const label = (btn.textContent || btn.getAttribute('data-lang') || '').trim().toLowerCase();
+        if (
+            label.includes('عرب') ||
+            label.includes('fran') ||
+            label === 'fr' ||
+            label.includes('engl') ||
+            label === 'en' ||
+            label === 'ar'
+        ) {
+            setTimeout(applyTimingChainTexts, 30);
+        }
+    });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => setTimeout(applyTimingChainTexts, 50));
+    } else {
+        setTimeout(applyTimingChainTexts, 50);
+    }
+})();
+
+(function syncChainCardTitleOnLangChange() {
+    const updateCardTitle = () => {
+    };
+
+    updateCardTitle();
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button, a, [role="button"], .lang-btn, [data-lang]');
+        if (!btn) return;
+        const label = (btn.textContent || btn.getAttribute('data-lang') || '').trim().toLowerCase();
+        if (label.includes('عرب') || label.includes('fran') || label === 'fr' || label.includes('eng') || label === 'en' || label === 'ar') {
+            setTimeout(updateCardTitle, 60);
+        }
+    });
+})();
+
 </script>
 </body>
 </html>

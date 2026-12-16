@@ -6,11 +6,10 @@ const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const CORE_ASSETS = [
   "./",
   "./index.html",
- 
-  "./css/style.css",
+
   "./js/crypto.js",
   "./js/database.js",
-  "./js/app.js",
+
   "./js/diagnostics.js"
 ];
 
@@ -39,7 +38,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
 
   // عدم تخزين طلبات غير GET أو طلبات الـ API أو المصادر الخارجية في الكاش
-  if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) {
+  if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api") || url.pathname.includes("diagnostics.js")) {
     return;
   }
 

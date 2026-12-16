@@ -1,181 +1,138 @@
-function resolveDiagnosticResultBox() {
-    return (
-        document.getElementById("resultBox") ||
-        document.getElementById("clientResultBox")
-    );
+function getTimingCodeDetails(code, lang) {
+  const sensorCodes = ['P0335', 'P0336', 'P0340', 'P0341', 'P0345'];
+  const vvtTimingCodes = [
+    'P0010', 'P0011', 'P0012', 'P0013', 'P0014', 'P0015',
+    'P0016', 'P0017', 'P0018', 'P0019',
+    'P0020', 'P0021', 'P0022', 'P0024'
+  ];
+  const customTimingCodes = ['P0008', 'P0009'];
+
+  const messages = {
+    sensor: {
+      ar: 'عطل في دائرة أو إشارة حساس الكرنك/الكامة: افحص التوصيلات الكهربائية، الفيش، مقاومة الحساس، ومسنن القراءة قبل الحكم بتمدد السلسلة.',
+      fr: 'Défaut de signal ou de circuit capteur vilebrequin/arbre à cames : contrôlez le faisceau, les connecteurs, le capteur et la cible avant de conclure à un allongement de chaîne.',
+      en: 'Crankshaft/camshaft sensor circuit or signal fault: inspect wiring, connectors, sensor resistance, and reluctor wheel before diagnosing chain stretch.'
+    },
+    vvt: {
+      ar: 'انحراف في توقيت الكامة أو نظام التوقيت المتغير (VVT): افحص صمامات التحكم بالزيت (OCV)، ضغط ومستوى الزيت، وتطابق علامات التوقيت.',
+      fr: 'Décalage de distribution ou système VVT : vérifiez les électrovannes d’huile (OCV), la pression/niveau d’huile et le calage mécanique.',
+      en: 'Camshaft timing or VVT system deviation: inspect oil control valves (OCV), oil pressure/level, and mechanical timing alignment.'
+    },
+    custom: {
+      ar: 'كود تزامن مسجّل ضمن قائمة المتابعة الخاصة بالمنصة: راجع وصف الكود في جهاز الفحص وتحقق من تطابق الكرنك والكامة وضغط الزيت.',
+      fr: 'Code de synchronisation enregistré dans la liste personnalisée : vérifiez la référence exacte sur la valise et contrôlez le calage ainsi que la pression d’huile.',
+      en: 'Synchronization code registered in the custom watchlist: verify exact scanner definition and inspect timing alignment and oil pressure.'
+    }
+  };
+
+  if (sensorCodes.includes(code)) {
+    return messages.sensor[lang] || messages.sensor.ar;
+  }
+  if (vvtTimingCodes.includes(code)) {
+    return messages.vvt[lang] || messages.vvt.ar;
+  }
+  if (customTimingCodes.includes(code)) {
+    return messages.custom[lang] || messages.custom.ar;
+  }
+  return null;
 }
 
-function renderResults(data) {
-    const safeData = data || {};
-    const code = String(safeData.code || "").trim();
-    const severityKey = safeData.severityKey || "medium";
-    const engineResult = safeData.engineResult || {};
-
-    const lblCode = "\u0627\u0644\u0643\u0648\u062f";
-    const lblDesc = "\u0627\u0644\u0648\u0635\u0641";
-    const lblSeverity = "\u0645\u0633\u062a\u0648\u0649 \u0627\u0644\u062e\u0637\u0648\u0631\u0629";
-    const lblReason = "\u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644";
-    const lblManage = "\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u0633\u062c\u0644";
-    const btnDeleteLabel = "\u062d\u0630\u0641 \u0627\u0644\u0643\u0648\u062f \u0645\u0646 \u0627\u0644\u0642\u0627\u0639\u062f\u0629";
-
-    const descText =
-        safeData.desc_ar ||
-        safeData.desc ||
-        engineResult.reason ||
-        "\u0646\u062a\u064a\u062c\u0629 \u062a\u0634\u062e\u064a\u0635 \u0627\u0644\u0643\u0648\u062f";
-
-    const reasonText =
-        engineResult.reason ||
-        "\u062a\u0645 \u062a\u0648\u0644\u064a\u062f \u0627\u0644\u0646\u062a\u064a\u062c\u0629 \u0628\u0646\u062c\u0627\u062d";
-
-    const escapedCodeAttr = code.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-
-    const deleteRowHtml = code
-        ? `
-        <tr>
-            <td style="padding: 8px; font-weight: bold;">${lblManage}</td>
-            <td style="padding: 8px;">
-                <button
-                    id="deleteCurrentDtcBtn"
-                    type="button"
-                    data-dtc-code="${escapedCodeAttr}"
-                    onclick="handleDeleteResultCode(this.dataset.dtcCode, this)"
-                    style="padding: 8px 14px; border-radius: 6px; border: none; background: #dc2626; color: #ffffff; cursor: pointer; font-weight: bold;">
-                    ${btnDeleteLabel}
-                </button>
-            </td>
-        </tr>
-    `
-        : "";
-
-    const html = `
-        <table class="result-table" style="width: 100%; border-collapse: collapse; margin-top: 10px;">
-            <tbody>
-                <tr>
-                    <td style="padding: 8px; font-weight: bold; width: 28%;">${lblCode}</td>
-                    <td style="padding: 8px;">${code || "-"}</td>
-                </tr>
-                <tr>
-                    <td style="padding: 8px; font-weight: bold;">${lblDesc}</td>
-                    <td style="padding: 8px;">${descText}</td>
-                </tr>
-                <tr>
-                    <td style="padding: 8px; font-weight: bold;">${lblSeverity}</td>
-                    <td style="padding: 8px;">${severityKey}</td>
-                </tr>
-                <tr>
-                    <td style="padding: 8px; font-weight: bold;">${lblReason}</td>
-                    <td style="padding: 8px;">${reasonText}</td>
-                </tr>
-                ${deleteRowHtml}
-            </tbody>
-        </table>
-    `;
-
-    const box = resolveDiagnosticResultBox();
-    if (box) {
-        box.style.display = "block";
-        box.hidden = false;
-        box.innerHTML = html;
-    }
+function escapeChainHtml(val) {
+    return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 }
 
-async function handleDeleteResultCode(code, btnEl) {
-    const cleanCode = String(code || "").trim();
-    if (!cleanCode) return;
+function getTimingChainRunTexts() {
+    const lang = (typeof detectAppLang === "function"
+        ? detectAppLang()
+        : (typeof currentLang === "string" ? currentLang : "ar"));
 
-    try {
-        if (btnEl) {
-            btnEl.disabled = true;
+    const texts = {
+        ar: {
+            title: "نتيجة فحص السلسلة",
+            enteredCode: "الكود المدخل",
+            none: "غير مدخل",
+            confirmedFault: "تم رصد مؤشر تنبيه أو كود مرتبط بتوقيت المحرك/السلسلة.",
+            normalCheck: "لا توجد مؤشرات خطورة فورية ظاهرة من المدخلات الحالية.",
+            normalState: "حالة الصوت والشداد ضمن المعدل الطبيعي مبدئياً.",
+            abnormalState: "يرجى فحص صوت السلسلة والشداد وضغط الزيت ميكانيكياً.",
+            timingCodeNote: "الكود المدخل يرتبط بتزامن الكرنك/الكامة أو حساس الموضع؛ يُنصح بفحص التوقيت الفعلي."
+        },
+        fr: {
+            title: "Résultat du diagnostic de chaîne",
+            enteredCode: "Code saisi",
+            none: "Non saisi",
+            confirmedFault: "Une alerte ou un code lié à la distribution / synchronisation a été détecté.",
+            normalCheck: "Aucun signe critique immédiat selon les paramètres saisis.",
+            normalState: "Le bruit et le tendeur paraissent normaux à première vue.",
+            abnormalState: "Vérifiez le bruit de chaîne, le tendeur et la pression d’huile mécaniquement.",
+            timingCodeNote: "Le code saisi concerne la corrélation AAC/vilebrequin ou un capteur ; vérifiez le calage."
+        },
+        en: {
+            title: "Timing Chain Check Result",
+            enteredCode: "Entered code",
+            none: "Not entered",
+            confirmedFault: "An alert or fault indicator related to timing/chain condition was detected.",
+            normalCheck: "No immediate critical signs from the entered values.",
+            normalState: "Sound and tension status appear normal initially.",
+            abnormalState: "Inspect chain noise, tensioner, and oil pressure mechanically.",
+            timingCodeNote: "The entered code relates to cam/crank correlation or position sensing; verify timing."
         }
-
-        if (typeof window.deleteDtcCodeBackend !== "function") {
-            throw new Error("deleteDtcCodeBackend is not defined");
-        }
-
-        await window.deleteDtcCodeBackend(cleanCode);
-
-        const box = resolveDiagnosticResultBox();
-        if (box) {
-            box.style.display = "block";
-            box.hidden = false;
-            const msgPrefix = "\u062a\u0645 \u062d\u0630\u0641 \u0627\u0644\u0643\u0648\u062f ";
-            const msgSuffix = " \u0645\u0646 \u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0628\u0646\u062c\u0627\u062d.";
-            box.innerHTML =
-                `<p style="color:#00a86b; font-weight:bold; margin:8px 0;">` +
-                msgPrefix +
-                `<strong>` +
-                cleanCode +
-                `</strong>` +
-                msgSuffix +
-                `</p>`;
-        }
-    } catch (err) {
-        console.error("Delete DTC error:", err);
-        alert("\u062a\u0639\u0630\u0631 \u062d\u0630\u0641 \u0627\u0644\u0643\u0648\u062f: " + err.message);
-        if (btnEl) {
-            btnEl.disabled = false;
-        }
-    }
-}
-
-window.renderResults = renderResults;
-window.handleDeleteResultCode = handleDeleteResultCode;
-function runTimingChainCheck() {
-    const codeInput = document.getElementById("dtcCodeInput") || document.getElementById("codeInput");
-   const valInput = document.getElementById("signalInputVal") || document.getElementById("sensorValueInput")
-
-    const enteredCode = codeInput ? codeInput.value.trim().toUpperCase() : "";
-    const rawValue = valInput && valInput.value !== "" ? parseFloat(valInput.value) : null;
-
-    // رموز شائعة ترتبط بتزامن الكرنك والكامة أو استطالة السلسلة
-    const timingCodes = ["P0016", "P0017", "P0018", "P0019", "P0008", "P0009", "P0011", "P0012"];
-    const hasTimingCode = timingCodes.includes(enteredCode);
-
-    // تقييم مبسط بناءً على القيمة المدخلة أو الرمز إن وُجد
-    let statusText = "✅ تزامن سلسلة المحرك ضمن الحدود الطبيعية";
-    let severity = "منخفض / سليم";
-    let description = "لا توجد مؤشرات واضحة على استطالة السلسلة أو اختلال تزامن الكرنك والكامة من المعطيات الحالية. يُنصح بمراقبة صوت المحرك عند التشغيل البارد.";
-    let signalScore = "96.5% (مستقر)";
-
-    if (hasTimingCode || (rawValue !== null && (rawValue < 150 || rawValue > 850))) {
-        statusText = "⚠️ اشتباه استطالة أو اختلال تزامن سلسلة المحرك";
-        severity = "عالي — يتطلب فحصاً دقيقاً";
-        description = hasTimingCode
-            ? `تم رصد الكود ${enteredCode} المرتبط بتزامن عمود المرفق/الحدبات أو توقيت الصمامات، مما يشير لاحتمال تمدد السلسلة أو ضعف الشداد.`
-            : `القيمة المدخلة (${rawValue}) تشير إلى انحراف أو تذبذب يستدعي التحقق من ضغط الزيت وحالة شداد السلسلة ومقارنة إشارتي الكرنك والكامة.`;
-        signalScore = "68.0% (تذبذب / انحراف)";
-    } else if (rawValue !== null && (rawValue < 250 || rawValue > 700)) {
-        statusText = "🔔 تنبيه مبكر لفحص شداد وسلسلة المحرك";
-        severity = "متوسط";
-        description = `القيمة الحالية (${rawValue}) تقع قرب الحد الانتقالي؛ يُستحسن الاستماع لصوت خشخشة أو طرق خفيف عند بدء التشغيل البارد وفحص لزوجة ومستوى زيت المحرك.`;
-        signalScore = "84.2% (متوسط)";
-    }
-
-    const resultPayload = {
-        code: enteredCode || "TIMING-CHAIN",
-        status: statusText,
-        description: description,
-        severity: severity,
-        source: "فحص مستقل — سلسلة المحرك الداخلية",
-        signalStrength: signalScore,
-        value: rawValue !== null ? rawValue : "غير محدد"
     };
-const box = document.getElementById("resultBox");
-if (box) {
-    box.innerHTML = `
-        <div style="background:#1e293b; border:1px solid #d97706; border-radius:8px; padding:12px; margin-top:10px; color:#f8fafc; text-align:right;">
-            <div style="font-weight:bold; color:#fbbf24; margin-bottom:6px;">⛓️ ${resultPayload.source} (${resultPayload.code})</div>
-            <div><strong>الحالة:</strong> ${resultPayload.status}</div>
-            <div><strong>الخطورة:</strong> ${resultPayload.severity}</div>
-            <div><strong>قوة الإشارة:</strong> ${resultPayload.signalStrength}</div>
-            <div><strong>القيمة:</strong> ${resultPayload.value}</div>
-            <div style="margin-top:6px; color:#cbd5e1;">${resultPayload.description}</div>
-        </div>
-    `;
-} else {
-    console.log("Timing Chain Check Result:", resultPayload);
+
+    return texts[lang] || texts.ar;
 }
+
+function runTimingChainCheck() {
+    const t = getTimingChainRunTexts();
+    const codeInput = document.getElementById("chainCodeInput");
+    const soundInput = document.getElementById("chainSoundInput");
+    const tensionInput = document.getElementById("chainTensionInput");
+    const resultBox = document.getElementById("chainResultBox");
+
+    const rawCode = codeInput ? codeInput.value.trim().toUpperCase() : "";
+    const soundVal = soundInput ? soundInput.value : "normal";
+    const tensionVal = tensionInput ? tensionInput.value : "good";
+
+    const timingCodes = ["P0008", "P0009", "P0011", "P0012", "P0014", "P0015", "P0016", "P0017", "P0018", "P0019", "P0335", "P0340"];
+    const hasTimingCode = rawCode.length > 0 && timingCodes.some((c) => rawCode.includes(c));
+    const isAbnormalState = soundVal !== "normal" || tensionVal !== "good";
+    const isAlert = hasTimingCode || isAbnormalState;
+
+    const details = [];
+    if (isAlert) {
+        details.push(`<strong>${escapeChainHtml(t.confirmedFault)}</strong>`);
+    } else {
+        details.push(`<strong>${escapeChainHtml(t.normalCheck)}</strong>`);
+    }
+
+    if (hasTimingCode) {
+        details.push(escapeChainHtml(t.timingCodeNote));
+    }
+
+    details.push(escapeChainHtml(isAbnormalState ? t.abnormalState : t.normalState));
+
+    if (resultBox) {
+        resultBox.style.display = "block";
+        resultBox.classList.remove("status-ok", "status-warn", "alert-success", "alert-danger");
+        resultBox.classList.add(isAlert ? "alert-danger" : "alert-success");
+        resultBox.style.borderWidth = "2px";
+        resultBox.style.borderStyle = "solid";
+        resultBox.style.borderColor = isAlert ? "#dc2626" : "#16a34a";
+        resultBox.style.backgroundColor = isAlert ? "rgba(220, 38, 38, 0.12)" : "rgba(22, 163, 74, 0.12)";
+        resultBox.style.color = isAlert ? "#fecaca" : "#bbf7d0";
+
+        const safeCode = rawCode ? escapeChainHtml(rawCode) : escapeChainHtml(t.none);
+        resultBox.innerHTML = `
+            <div style="margin-bottom:6px;"><strong>${escapeChainHtml(t.title)}</strong></div>
+            <div style="margin-bottom:6px;">${escapeChainHtml(t.enteredCode)}: <strong>${safeCode}</strong></div>
+            <div>${details.join("<br>")}</div>
+        `;
+    }
 }
 
 window.runTimingChainCheck = runTimingChainCheck;
