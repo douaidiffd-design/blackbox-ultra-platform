@@ -1,1 +1,17 @@
+<<<<<<< HEAD
 
+=======
+{
+  "short_name": "SmartECU",
+  "name": "Smart ECU Diagnostic Platform V2",
+  "icons": [
+    { "src": "https://cdn-icons-png.flaticon.com/512/1995/1995429.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "https://cdn-icons-png.flaticon.com/512/1995/1995429.png", "type": "image/png", "sizes": "512x512" }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#121212",
+  "theme_color": "#00adb5",
+  "display": "standalone",
+  "orientation": "any"
+}
+>>>>>>> b9bf52e231cab5e34a1fcab55c10a2b779a81b21
